@@ -11,7 +11,7 @@ Built for **Homingo Hack Days, Edition 01** · Track: LLM apps · Team: Applied 
 | **On a laptop** | Open **https://pitch-proof.vercel.app** in any browser |
 | **On a phone** | Install it as an app (steps below). It's laid out for phones and opens full screen, like a native app |
 | **Demo video** | Link coming shortly |
-| **Pitch deck (live)** | **https://pitch-proof.vercel.app/deck/index.html** (open it and scroll, it plays like a short website). PDF backup: [Pipline-deck.pdf](Pipline-deck.pdf) |
+| **Pitch deck (live)** | **https://pitch-proof.vercel.app/deck/index.html** (open it and scroll, it plays like a short website). |
 | **Code** | https://github.com/Aarryanp/PitchProof |
 
 ### On a phone
