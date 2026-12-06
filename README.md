@@ -12,7 +12,6 @@ Built for **Homingo Hack Days, Edition 01** · Track: LLM apps · Team: Applied 
 | **On a phone** | Install it as an app (steps below). It's laid out for phones and opens full screen, like a native app |
 | **Demo video** | **https://drive.google.com/file/d/13MJTA7IysZOwEoG1sq9m7k4SDd50SxDv/view** (about 10 minutes) |
 | **Pitch deck (live)** | **https://pitch-proof.vercel.app/deck/index.html** (open it and scroll, it plays like a short website). |
-| **Code** | https://github.com/Aarryanp/PitchProof |
 
 ### On a phone
 
@@ -66,25 +65,6 @@ In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged some
 | --- | --- | --- | --- |
 | Brief2Proof | 79 of 80 (99%) | 0 of 13 | 0 of 67 |
 | Plain Gemini | 83 of 88 (94%) | 4 of 15 | 1 of 73 |
-
-## How to install
-
-```bash
-git clone https://github.com/Aarryanp/PitchProof.git pipline
-cd pipline
-npm install
-cp .env.example .env.local   # then fill in the keys listed there
-```
-
-Run the SQL in `supabase/` in your Supabase project's SQL editor.
-
-## How to run
-
-```bash
-npm run dev
-```
-
-Open http://localhost:3000. Without keys, every screen shows example data.
 
 ## AI tools, models and libraries used
 
