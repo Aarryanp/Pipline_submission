@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pipline</title>
+<style>
+@font-face { font-family: "Manrope"; src: url("manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --ink: #121519; --paper: #ffffff; --muted: #616977; --faint: #b7bcc4; --line: #e3e5e9; --mark: #ffd84a; --pen: #d8322a; }
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: "Manrope", -apple-system, "Segoe UI", sans-serif; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+.dark { background: var(--ink); color: #fff; }
+.wrap { width: min(1240px, 88vw); margin: 0 auto; }
+h1 { font-size: clamp(72px, 13vw, 210px); line-height: .9; font-weight: 800; letter-spacing: -.055em; }
+h2 { font-size: clamp(40px, 5.4vw, 84px); line-height: 1.02; font-weight: 800; letter-spacing: -.04em; text-wrap: balance; }
+h3 { font-size: clamp(28px, 2.6vw, 40px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+p { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.55; color: var(--muted); font-weight: 500; max-width: 62ch; }
+.dark p { color: #a9b0bb; }
+.num { background: var(--mark); color: var(--ink); padding: 0 .1em; border-radius: 4px; white-space: nowrap; }
+.hand { font-family: "Caveat", cursive; color: var(--pen); font-weight: 600; font-size: clamp(26px, 2.4vw, 40px); line-height: 1.05; }
+.pin { position: relative; }
+.pin > .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+
+/* Pip on the rail */
+.rail { position: fixed; left: 26px; top: 8vh; bottom: 8vh; width: 2px; background: rgba(140,146,156,.35); z-index: 20; }
+.rail i { position: absolute; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: #9aa1ab; transition: background .3s, transform .3s; }
+.rail i.done { background: var(--mark); transform: scale(1.15); }
+.rail .fill { position: absolute; left: 0; top: 0; width: 2px; background: var(--mark); height: 0; }
+.rider { position: fixed; left: 7px; z-index: 21; width: 40px; height: 40px; top: 8vh; will-change: transform; }
+.pip .shell, .pip .arm { fill: var(--ink); } .pip .stalk { stroke: var(--ink); stroke-width: 4; fill: none; stroke-linecap: round; }
+.pip .bulb { fill: var(--mark); } .pip .eye { fill: #fff; } .pip .smile { stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; } .pip .cheek { fill: #ff9db0; opacity: .7; }
+.pip.lite .shell, .pip.lite .arm { fill: #fff; } .pip.lite .stalk { stroke: #fff; } .pip.lite .eye { fill: var(--ink); } .pip.lite .smile { stroke: var(--ink); }
+.pip .eye { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1) } 97.5% { transform: scaleY(.1) } }
+
+/* hero */
+.hero { height: 170vh; position: relative; background: var(--paper); }
+.hstick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center;
+  background-image: radial-gradient(circle, #d9dce1 1.2px, transparent 1.3px); background-size: 26px 26px; }
+.hstick::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(255,255,255,.96) 30%, rgba(255,255,255,0) 75%); }
+.hcenter { position: relative; z-index: 3; text-align: center; transform: translateY(calc(var(--hp, 0) * -6vh)); opacity: clamp(0, 1.4 - var(--hp, 0) * 2.2, 1); }
+.hero h1 { color: var(--ink); }
+.hero p { margin: 26px auto 0; max-width: 40ch; color: var(--muted); font-size: clamp(19px, 1.6vw, 25px); }
+.hpip { width: clamp(120px, 12vw, 190px); height: auto; margin: 0 auto 18px; display: block; animation: float 4s ease-in-out infinite; position: relative; z-index: 2; }
+@keyframes float { 50% { transform: translateY(-12px); } }
+.glow { position: absolute; left: 50%; top: 0; width: clamp(220px, 22vw, 340px); aspect-ratio: 1; transform: translate(-50%, -18%); border-radius: 50%; background: radial-gradient(circle, rgba(255,216,74,.55), rgba(255,216,74,0) 68%); animation: pulse 4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: translate(-50%, -18%) scale(1.12); opacity: .75; } }
+.orbits { position: absolute; left: 50%; top: 50%; width: min(118vh, 92vw); height: auto; transform: translate(-50%, -50%) rotate(calc(var(--hp, 0) * 40deg)); z-index: 1; animation: spin 60s linear infinite; }
+.orbits ellipse { fill: none; stroke: #c9cdd3; stroke-width: 1.5; stroke-dasharray: 3 9; }
+@keyframes spin { to { rotate: 360deg; } }
+.floats { position: absolute; inset: 0; z-index: 2; }
+.fc { position: absolute; left: var(--x); top: var(--y); width: clamp(200px, 16vw, 260px); background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 0 24px 50px -28px rgba(18,21,25,.35);
+  --dx: calc((50vw - var(--x) - 8vw) * var(--hp, 0) * -0.5); --dy: calc((50vh - var(--y) - 6vh) * var(--hp, 0) * -0.5);
+  transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: clamp(0, 1.2 - var(--hp, 0) * 2, 1);
+  animation: bob 6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes bob { 50% { translate: 0 -10px; } }
+.fc .k { font-size: 12px; font-weight: 700; color: var(--muted); }
+.fc b { display: block; margin-top: 6px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.fc .row { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.fc .num { font-size: 15px; font-weight: 800; }
+.fc .pill { display: inline-block; padding: 4px 11px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--ink); font-weight: 800; font-size: 13px; }
+.fc .pill.bad { background: var(--pen); border-color: var(--pen); color: #fff; }
+.fc .pill.ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+.hero .scroll { margin-top: 44px; font-size: 14px; color: #8a919c; font-weight: 700; }
+.hero .scroll::after { content: ""; display: block; width: 2px; height: 40px; background: linear-gradient(#8a919c, transparent); margin: 10px auto 0; animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+.hero .by { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 3; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; opacity: calc(1 - var(--hp, 0) * 1.4); }
+.hero .by span { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); }
+.hero .by span:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
+@media (max-width: 900px) { .floats, .orbits { display: none; } .hero { height: 100vh; } }
+/* reveal on enter */
+.in { opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1), filter .8s ease; }
+.in.seen { opacity: 1; transform: none; filter: none; }
+
+/* 1. tabs + word fill */
+#problem { height: 300vh; }
+#problem .stick { flex-direction: column; justify-content: center; gap: 6vh; }
+.tabs { display: flex; width: min(1240px, 88vw); border-bottom: 2px solid var(--ink); }
+.tab { flex: 1; padding: 14px 16px; font-size: clamp(12px, 1.05vw, 17px); font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; margin-right: -2px; background: #fff;
+  transform: translateY(calc((1 - var(--t, 0)) * 40px)); opacity: var(--t, 0); }
+.tab.cur { color: var(--ink); background: #f6f7f8; }
+.fillp { font-size: clamp(26px, 3.2vw, 50px); line-height: 1.25; font-weight: 700; letter-spacing: -.02em; color: var(--ink); max-width: none; width: min(1240px, 88vw); }
+.fillp span { color: #d5d9de; transition: color .25s ease; }
+.fillp span.lit { color: var(--ink); }
+.fillp span.lit.red { color: var(--pen); }
+
+/* 2. collapse into one window */
+#oneplace { height: 260vh; }
+#oneplace .stick { justify-content: center; }
+.winwrap { position: relative; margin-top: 12vh; width: min(1000px, 72vw, 112vh); transform: scale(calc(.55 + var(--p, 0) * .45)) translateY(calc((1 - var(--p, 0)) * 12vh)); opacity: calc(.2 + var(--p, 0) * 1.6); }
+.window { position: relative; width: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 40px 90px -40px rgba(18,21,25,.5); border: 1.5px solid var(--line); }
+.window .bar { height: 34px; background: #f3f4f6; border-bottom: 1.5px solid var(--line); display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+.window .bar b { width: 11px; height: 11px; border-radius: 50%; background: #d9dce1; }
+.window .bar span { margin-left: 14px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.oneline { position: absolute; top: 7vh; left: 0; right: 0; text-align: center; opacity: calc(var(--p, 0) * 2 - .6); }
+.ringnote { position: absolute; left: 3.1%; top: 40.4%; width: 8.6%; aspect-ratio: 2.2; border: 3px solid var(--pen); border-radius: 50%; transform: rotate(-3deg) scale(var(--ring, 0)); transition: transform .4s cubic-bezier(.2,.9,.3,1.4); }
+.ringtext { position: absolute; white-space: nowrap; right: calc(100% + 18px); top: 41%; text-align: right; transform: rotate(-5deg); opacity: var(--ring, 0); transition: opacity .4s; }
+
+/* 3. olostep sideways rail */
+#olostep { height: 380vh; }
+#olostep .stick { flex-direction: column; justify-content: center; align-items: stretch; }
+#olostep .head { width: min(1240px, 88vw); margin: 0 auto 6vh; }
+.track { display: flex; gap: 28px; padding-left: 6vw; will-change: transform; transform: translateX(calc(var(--p, 0) * var(--dist, 0px) * -1)); }
+.card { flex: none; width: min(460px, 78vw); border-radius: 18px; background: #1b1f25; border: 1.5px solid #2b313a; padding: 34px 34px 30px; }
+.card .k { font-size: 14px; font-weight: 700; color: #8a919c; }
+.card h3 { margin-top: 14px; color: #fff; }
+.card .tool { display: inline-block; margin-top: 28px; padding: 8px 14px; border-radius: 999px; background: var(--mark); color: var(--ink); font-weight: 800; font-size: 16px; }
+.card p { margin-top: 18px; font-size: 18px; }
+
+/* 4. sticky picture story */
+#screens .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6vw; width: min(1300px, 90vw); margin: 0 auto; }
+.steps .step { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; opacity: .25; transition: opacity .4s ease; }
+.steps .step.act { opacity: 1; }
+.steps .step p { margin-top: 18px; }
+.steps .hand { margin-top: 22px; transform: rotate(-2deg); }
+.frame { position: sticky; top: 12vh; height: 76vh; display: flex; align-items: center; }
+.frame .stack { position: relative; width: 100%; aspect-ratio: 2000 / 1193; }
+.frame img { position: absolute; inset: 0; width: 100%; border-radius: 12px; border: 1.5px solid var(--line); box-shadow: 0 30px 70px -36px rgba(18,21,25,.45); opacity: 0; transform: translateY(18px) scale(.985); transition: opacity .55s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.frame img.act { opacity: 1; transform: none; }
+
+/* 5. numbers */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); margin-top: 6vh; }
+.stats > div { padding: 32px 28px 10px 0; }
+.stats > div + div { padding-left: 28px; border-left: 1.5px solid var(--line); }
+.stats .big { font-size: clamp(56px, 7vw, 116px); font-weight: 800; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stats .lab { margin-top: 12px; font-size: 18px; color: var(--muted); font-weight: 600; }
+.dark .stats { border-color: #fff; } .dark .stats > div + div { border-color: #2b313a; } .dark .stats .lab { color: #a9b0bb; }
+.sec { padding: 18vh 0; }
+
+/* brief2proof example */
+.b2p { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; }
+.sheet { background: #1b1f25; border: 1.5px solid #2b313a; border-radius: 18px; padding: 8px 28px 10px; }
+.sh-top { font-size: 14px; font-weight: 700; color: #8a919c; padding: 18px 0 12px; }
+.sh-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; border-top: 1.5px solid #2b313a; }
+.sh-row b { display: block; font-size: clamp(17px, 1.4vw, 22px); color: #fff; }
+.sh-row small { display: block; margin-top: 6px; font-size: 16px; color: #a9b0bb; font-weight: 500; }
+.v { flex: none; padding: 7px 14px; border-radius: 999px; border: 2px solid #4a515c; color: #fff; font-weight: 800; font-size: 15px; }
+.v.bad { border-color: var(--pen); background: var(--pen); }
+/* 6. architecture */
+.arch { position: relative; margin-top: 7vh; display: grid; grid-template-columns: 1fr 1.25fr 1.35fr; gap: 6vw; align-items: center; }
+.node { border: 2px solid var(--ink); border-radius: 12px; padding: 18px 20px; font-weight: 800; font-size: 20px; background: #fff; position: relative; z-index: 2; }
+.node small { display: block; margin-top: 6px; font-size: 15px; font-weight: 500; color: var(--muted); line-height: 1.4; }
+.col { display: grid; gap: 14px; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }
+.wires path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.5,0,.3,1); }
+.arch.seen .wires path { stroke-dashoffset: 0; }
+
+/* 7. pipeline rows */
+#flow { height: 320vh; }
+#flow .stick { justify-content: center; }
+.rows { width: min(1240px, 88vw); }
+.frow { margin-top: 5vh; }
+.frow .lab { font-size: 15px; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px 0; align-items: center; }
+.chip { padding: 8px 14px; border-radius: 999px; border: 2px solid #d5d9de; color: #a5abb4; font-weight: 800; font-size: clamp(13px, 1.05vw, 17px); transition: all .35s ease; white-space: nowrap; }
+.chip small { font-weight: 600; font-size: .78em; margin-left: 6px; color: inherit; opacity: .8; }
+.chip.on { border-color: var(--ink); color: var(--ink); }
+.chip.you.on { background: var(--ink); color: #fff; }
+.arrow { width: 14px; height: 2px; background: #d5d9de; transition: background .35s; }
+.arrow.on { background: var(--ink); }
+
+/* 9. phones */
+#phone { height: 220vh; }
+#phone .stick { justify-content: center; gap: 4vw; }
+.phones { position: relative; width: min(760px, 70vw); height: 70vh; }
+.ph { position: absolute; top: 50%; left: 50%; width: clamp(160px, 15vw, 250px); border-radius: 34px; border: 8px solid var(--ink); overflow: hidden; background: #fff; box-shadow: 0 30px 50px -24px rgba(0,0,0,.45); }
+.ph:nth-child(1) { transform: translate(calc(-50% - var(--p, 0) * 115%), -50%) rotate(calc(var(--p, 0) * -8deg)); }
+.ph:nth-child(2) { transform: translate(-50%, calc(-50% - var(--p, 0) * 4%)); z-index: 2; }
+.ph:nth-child(3) { transform: translate(calc(-50% + var(--p, 0) * 115%), -50%) rotate(calc(var(--p, 0) * 8deg)); }
+
+/* lists */
+.ledger { margin-top: 6vh; border-top: 2px solid var(--ink); }
+.ledger div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4vw; padding: 20px 0; border-bottom: 1.5px solid var(--line); font-size: clamp(18px, 1.5vw, 24px); font-weight: 700; }
+.ledger span { color: var(--muted); font-weight: 500; }
+
+.end { min-height: 100vh; display: flex; align-items: center; }
+.end .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6vw; align-items: center; width: min(1240px, 88vw); margin: 0 auto; }
+.end ul { list-style: none; margin-top: 30px; }
+.end li { font-size: clamp(18px, 1.6vw, 26px); color: #c9ced6; padding: 12px 0; border-bottom: 1px solid #2b313a; font-weight: 600; }
+.end .bye { text-align: center; }
+.end .bye .pip { width: 46%; margin: 0 auto; }
+.end .links { margin-top: 24px; font-size: 15px; color: #8a919c; font-weight: 600; }
+
+@media (max-width: 800px) {
+  .rail, .rider { display: none; }
+  #screens .grid { grid-template-columns: 1fr; } .frame { top: 6vh; height: 40vh; z-index: 2; background: #fff; } .steps .step { min-height: 70vh; }
+  .arch, .end .cols, .b2p { grid-template-columns: 1fr; } .wires { display: none; }
+  .stats { grid-template-columns: 1fr; } .stats > div + div { border-left: 0; padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .in { opacity: 1; transform: none; filter: none; } }
+</style>
+</head>
+<body>
+
+<div class="rail" id="rail"><div class="fill" id="railfill"></div></div>
+<svg class="pip rider" id="rider" viewBox="0 0 100 100" aria-hidden="true">
+  <path class="stalk" d="M50 22 C50 15 53 10 58 8"/><circle class="bulb" cx="59" cy="7.5" r="4.5"/>
+  <ellipse class="arm" cx="17" cy="71" rx="5" ry="8.5"/><ellipse class="arm" cx="83" cy="71" rx="5" ry="8.5"/>
+  <path class="shell" d="M50 20 C73 20 85 37 85 58 C85 79 70 89 50 89 C30 89 15 79 15 58 C15 37 27 20 50 20 Z"/>
+  <rect class="eye" x="35" y="45" width="9" height="13" rx="4.5"/><rect class="eye" x="56" y="45" width="9" height="13" rx="4.5"/>
+  <circle class="cheek" cx="30" cy="64" r="3.5"/><circle class="cheek" cx="70" cy="64" r="3.5"/><path class="smile" d="M45 66.5 Q50 70.5 55 66.5"/>
+</svg>
+
+<!-- hero -->
+<header class="hero" id="hero" data-stop>
+  <div class="hstick">
+    <div class="floats" aria-hidden="true">
+      <div class="fc" style="--x:9%;--y:13%;--r:-4deg;--d:0s"><div class="k">Internship · Koimilo</div><b>Frontend UI Developer</b><div class="row"><span class="num">96%</span> match</div></div>
+      <div class="fc" style="--x:6%;--y:43%;--r:3deg;--d:-2s"><div class="k">resume_final_v7.pdf</div><b>Read by Pip</b><div class="row">profile filled in</div></div>
+      <div class="fc" style="--x:11%;--y:72%;--r:-2deg;--d:-4s"><div class="k">Rules.pdf</div><b>Demo video under 3 min</b><div class="row"><span class="pill bad">Fix this</span></div></div>
+      <div class="fc" style="--x:72%;--y:11%;--r:3deg;--d:-1s"><div class="k">Hackathon · Unstop</div><b>Build Setu 2026</b><div class="row">team checklist ready</div></div>
+      <div class="fc" style="--x:76%;--y:42%;--r:-3deg;--d:-3s"><div class="k">Client · Nagpur</div><b>Sunrise Dental Care</b><div class="row"><span class="pill">Draft ready</span></div></div>
+      <div class="fc" style="--x:71%;--y:73%;--r:2deg;--d:-5s"><div class="k">Gmail</div><b>Waiting for you</b><div class="row"><span class="pill ink">Approve</span></div></div>
+    </div>
+    <svg class="orbits" viewBox="0 0 800 800" aria-hidden="true"><ellipse cx="400" cy="400" rx="380" ry="380"/><ellipse cx="400" cy="400" rx="270" ry="270"/></svg>
+    <div class="hcenter">
+      <div class="glow"></div>
+      <svg class="pip hpip" viewBox="0 0 100 100" aria-label="Pip">
+      <path class="stalk" d="M50 22 C50 15 53 10 58 8"/><circle class="bulb" cx="59" cy="7.5" r="4.5"/>
+      <ellipse class="arm" cx="17" cy="71" rx="5" ry="8.5"/><ellipse class="arm" cx="83" cy="71" rx="5" ry="8.5"/>
+      <path class="shell" d="M50 20 C73 20 85 37 85 58 C85 79 70 89 50 89 C30 89 15 79 15 58 C15 37 27 20 50 20 Z"/>
+      <rect class="eye" x="35" y="45" width="9" height="13" rx="4.5"/><rect class="eye" x="56" y="45" width="9" height="13" rx="4.5"/>
+      <circle class="cheek" cx="30" cy="64" r="3.5"/><circle class="cheek" cx="70" cy="64" r="3.5"/><path class="smile" d="M45 66.5 Q50 70.5 55 66.5"/>
+      </svg>
+      <h1>Pipline</h1>
+      <p>A career agent for students. Pip does the reading and searching for you, so you can spend your time on the work that gets you hired.</p>
+      <div class="scroll">Scroll</div>
+    </div>
+    <div class="by"><span>Aarryan and Aditi</span><span>Team Applied Intelligence</span><span>Homingo Hack Days 2026 · LLM apps</span></div>
+  </div>
+</header>
+
+<!-- problem -->
+<section class="pin" id="problem" data-stop>
+  <div class="stick">
+    <div class="tabs" id="tabs">
+      <div class="tab">Unstop · Internships</div><div class="tab">Internshala</div><div class="tab">Devfolio</div><div class="tab">Wellfound</div><div class="tab">Rules.pdf</div><div class="tab">Google Maps</div><div class="tab">Gmail</div><div class="tab cur">resume_final_v7.pdf</div>
+    </div>
+    <p class="fillp" id="fillp">When you're a student looking for your next thing, you end up with a tab for every job site, a long rules page for every hackathon, and one resume you keep sending everywhere, *hoping it fits. Meanwhile the small shop down the road, the one that could really use your skills, never hears from you.</p>
+  </div>
+</section>
+
+<!-- one place -->
+<section class="pin" id="oneplace" data-stop>
+  <div class="stick">
+    <h2 class="oneline">So we put it all in one place.</h2>
+    <div class="winwrap">
+      <div class="hand ringtext">best match<br>today: 96%</div>
+      <div class="window" id="win">
+        <div class="bar"><b></b><b></b><b></b><span>Pipline</span></div>
+        <div style="position:relative"><img src="img/c-home.jpg" alt="Pipline Home screen"><div class="ringnote"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- olostep -->
+<section class="pin dark" id="olostep" data-stop>
+  <div class="stick">
+    <div class="head">
+      <h2 class="in">Pip reads the web<br>with Olostep.</h2>
+      <p class="in" style="margin-top:20px">Job sites don't like being read by bots, so we use Olostep, which reads them the way a person would. It keeps a copy of every page too, so we never pay to read the same page twice.</p>
+    </div>
+    <div class="track" id="track">
+      <div class="card"><div class="k">Opportunities</div><h3>Unstop, Internshala, Devfolio, Wellfound</h3><span class="tool">Scrape</span><p>The four sites students check every morning, read once a day and put into one list.</p></div>
+      <div class="card"><div class="k">Clients</div><h3>Businesses in a city</h3><span class="tool">Google Maps parser</span><p>Small shops, clinics and cafés near you that might need help with their website.</p></div>
+      <div class="card"><div class="k">Clients</div><h3>Who to email</h3><span class="tool">Maps + email parsers</span><p>Their contact page, so the email reaches someone who actually reads it.</p></div>
+      <div class="card"><div class="k">Clients</div><h3>What a business does</h3><span class="tool">llm_extract</span><p>A few lines on what they do, so the email talks about their business and not about you.</p></div>
+      <div class="card"><div class="k">Hackathons</div><h3>The hackathon's brief</h3><span class="tool">Scrape</span><p>The rules, what to hand in and how it's judged, so Brief2Proof can turn them into a checklist.</p></div>
+      <div class="card"><div class="k">Safety</div><h3>Is this company real?</h3><span class="tool">Answers</span><p>A quick look around the web, so you know a company is real before you send them your details.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- screens -->
+<section id="screens" data-stop>
+  <div class="grid">
+    <div class="steps" id="steps">
+      <div class="step" data-img="0"><h2>Resume</h2><p>It starts with your resume. You upload it once and Pip reads it in about <span class="num">5 s</span>, tells you what hiring software might trip on, and fills in your profile, so you never type the same things again.</p><div class="hand">read once, used everywhere</div></div>
+      <div class="step" data-img="1"><h2>Opportunities</h2><p>Then Pip goes looking for you. It reads Unstop, Internshala, Devfolio and Wellfound, puts the ones that fit you at the top, and tells you why each one fits and how long you have to apply.</p><div class="hand">deadline up front</div></div>
+      <div class="step" data-img="2"><h2>Hackathons</h2><p>When you join a hackathon, Pip reads the rules so your team doesn't miss one. It turns them into a short checklist your teammates can open with one link, so nobody finds out at 11:58 PM that the video had to be under 3 minutes.</p><div class="hand">every rule shows the line it came from</div></div>
+      <div class="step" data-img="3"><h2>Finding clients</h2><p>And if you'd like to earn while you look, tell Pip what you can do and which city you're in. It finds small businesses nearby, checks how their websites work on a phone, and picks the ones where you could really help.</p></div>
+      <div class="step" data-img="4"><h2>The email</h2><p>For each one, Pip writes a short email in your voice about the problem it found, like a site that takes <span class="num">9.1 s</span> to open. If it can't find a real problem, it doesn't write at all, and nothing is sent from your Gmail until you press Approve.</p></div>
+    </div>
+    <div class="frame"><div class="stack" id="stack">
+      <img src="img/c-profile_resume.jpg" alt="Resume screen">
+      <img src="img/c-opportunities.jpg" alt="Opportunities screen">
+      <img src="img/c-joined_example.jpg" alt="Hackathon checklist">
+      <img src="img/c-search.jpg" alt="Find businesses">
+      <img src="img/c-pipeline.jpg" alt="Email draft">
+    </div></div>
+  </div>
+</section>
+
+<!-- brief2proof -->
+<section class="sec dark" data-stop>
+  <div class="wrap">
+    <div class="b2p">
+      <div>
+        <h2 class="in">What is Brief2Proof?</h2>
+        <p class="in" style="margin-top:20px">It's the last check before you submit. Brief2Proof puts the hackathon's rules next to your entry and tells you what's still missing, and because every rule comes with the line it was copied from, you can check it yourself.</p>
+      </div>
+      <div class="sheet in">
+        <div class="sh-top">Example check</div>
+        <div class="sh-row"><div><b>Demo video under 3 minutes</b><small>Your video is <span class="num">4:20</span>.</small></div><span class="v bad">Fix this</span></div>
+        <div class="sh-row"><div><b>Code in a public GitHub repo</b><small>Opens without signing in.</small></div><span class="v">Done</span></div>
+        <div class="sh-row"><div><b>README says how to run it</b><small>No setup steps found.</small></div><span class="v bad">Fix this</span></div>
+      </div>
+    </div>
+    <h3 class="in" style="margin-top:12vh">Does it work? We tested it.</h3>
+    <p class="in" style="margin-top:14px">We wanted to know if it really works, so we wrote <span class="num">12</span> practice project reports with mistakes hidden in them on purpose, like a missing code link or a video that runs too long. Then we asked Brief2Proof, and Gemini on its own, to find them.</p>
+    <div class="stats in">
+      <div><div class="big"><span data-count="13">0</span> of 13</div><div class="lab">hidden mistakes caught. Gemini on its own caught 11 of 15.</div></div>
+      <div><div class="big"><span data-count="0">0</span></div><div class="lab">false alarms on the 67 things that were fine</div></div>
+      <div><div class="big"><span data-count="100">0</span>%</div><div class="lab">of the quotes it showed were really on the page it cited</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- architecture -->
+<section class="sec" data-stop>
+  <div class="wrap">
+    <h2 class="in">How it's built</h2>
+    <p class="in" style="margin-top:20px">What you tap on talks to our server, and the server does the rest. It asks the right helper for each job and keeps what it learns in a database, and because only the server talks to the helpers, our secret keys never reach your screen.</p>
+    <div class="arch in" id="arch">
+      <svg class="wires" id="wires"></svg>
+      <div class="col"><div class="node" id="n-client">Your browser or phone<small>the app you see and tap, and it installs like a normal app</small></div></div>
+      <div class="col">
+        <div class="node" id="n-server">Our server<small>runs on Vercel, does the work and talks to every helper</small></div>
+        <div class="node" id="n-db">Database<small>Supabase keeps your profile, your lists and a copy of every page read</small></div>
+      </div>
+      <div class="col" id="n-tools">
+        <div class="node">Olostep<small>reads websites, even the ones that block bots</small></div>
+        <div class="node">Gemini<small>Google's AI: reads resumes and rules, writes emails, gives Pip a voice</small></div>
+        <div class="node">PageSpeed<small>times how fast a website opens on a phone</small></div>
+        <div class="node">Google Maps<small>shows the businesses on a map</small></div>
+        <div class="node">Gmail<small>sends an email only after you press Approve</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- flow -->
+<section class="pin" id="flow" data-stop>
+  <div class="stick">
+    <div class="rows">
+      <h2>What happens, step by step</h2>
+      <div class="frow"><div class="lab">Opportunities</div><div class="chips">
+        <span class="chip">Read 4 job sites<small>Olostep</small></span><span class="arrow"></span><span class="chip">Keep a copy</span><span class="arrow"></span><span class="chip">Compare with your skills</span><span class="arrow"></span><span class="chip">Best ones first</span><span class="arrow"></span><span class="chip you">You save and apply</span>
+      </div></div>
+      <div class="frow"><div class="lab">Hackathons</div><div class="chips">
+        <span class="chip">Read the rules<small>Olostep</small></span><span class="arrow"></span><span class="chip">Make a checklist<small>Gemini</small></span><span class="arrow"></span><span class="chip">Check each quote is real</span><span class="arrow"></span><span class="chip">Check your entry</span><span class="arrow"></span><span class="chip you">Your team ticks it off</span>
+      </div></div>
+      <div class="frow"><div class="lab">Clients</div><div class="chips">
+        <span class="chip">Find businesses<small>Olostep, Maps</small></span><span class="arrow"></span><span class="chip">Time it on a phone<small>PageSpeed</small></span><span class="arrow"></span><span class="chip">Real problem?</span><span class="arrow"></span><span class="chip">Write an email<small>Gemini</small></span><span class="arrow"></span><span class="chip you">You approve</span><span class="arrow"></span><span class="chip">Send<small>Gmail</small></span>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- made -->
+<section class="sec dark" data-stop>
+  <div class="wrap">
+    <h2 class="in">How we made it</h2>
+    <div class="stats in">
+      <div><div class="big"><span data-count="16">0</span> days</div><div class="lab">from an empty folder to a working app, by Aarryan and Aditi</div></div>
+      <div><div class="big"><span data-count="6">0</span></div><div class="lab">different Olostep tools, from reading pages to finding businesses on a map</div></div>
+      <div><div class="big"><span data-count="0">0</span></div><div class="lab">emails sent without your OK, and a test makes sure it stays that way</div></div>
+    </div>
+    <div class="ledger in" style="border-color:#fff">
+      <div style="border-color:#2b313a">One step at a time<span style="color:#a9b0bb">we made each part work on its own first, then gave it a screen</span></div>
+      <div style="border-color:#2b313a">Real numbers only<span style="color:#a9b0bb">every number you see is measured by a tool, and the AI only writes the words around it</span></div>
+      <div style="border-color:#2b313a">Emails that sound like you<span style="color:#a9b0bb">each draft is kept short, never pushy, and always gives an easy way to say no</span></div>
+      <div style="border-color:#2b313a">Read once<span style="color:#a9b0bb">every page is saved after the first read, so it costs once and opens fast the next time</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- phone -->
+<section class="pin" id="phone" data-stop>
+  <div class="stick">
+    <div style="width:min(460px,34vw)">
+      <h2 class="in">It fits in your pocket too</h2>
+      <p class="in" style="margin-top:18px">Add it to your home screen and it opens like an app, laid out for a phone.</p>
+    </div>
+    <div class="phones">
+      <div class="ph"><img src="img/phone-1-home.jpg" alt="Home on a phone"></div>
+      <div class="ph"><img src="img/phone-2-opportunities.jpg" alt="Opportunities on a phone"></div>
+      <div class="ph"><img src="img/phone-3-clients.jpg" alt="Clients on a phone"></div>
+    </div>
+  </div>
+</section>
+
+<!-- built with -->
+<section class="sec" data-stop>
+  <div class="wrap">
+    <h2 class="in">Built with</h2>
+    <div class="ledger in">
+      <div>Olostep<span>reads the job sites, business websites and hackathon rules</span></div>
+      <div>Gemini<span>reads resumes and rules, writes emails, and gives Pip a voice</span></div>
+      <div>PageSpeed Insights<span>times each business website on a phone</span></div>
+      <div>Google Maps and Places<span>the map, and finding businesses</span></div>
+      <div>Gmail<span>sends what you approve, from your own account</span></div>
+      <div>Next.js, React, TypeScript, Tailwind<span>what the app itself is written in</span></div>
+      <div>Supabase<span>the database and sign-in</span></div>
+      <div>Vercel<span>where the app lives online</span></div>
+      <div>Claude Code<span>the AI coding assistant we built it with</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- end -->
+<section class="end dark" data-stop>
+  <div class="cols">
+    <div>
+      <h2 class="in">Next</h2>
+      <ul class="in">
+        <li>More than web work: design, video, writing</li>
+        <li>Alerts the hour a new listing goes up</li>
+        <li>Gmail for every student, not only test users</li>
+        <li>Faster servers in India</li>
+      </ul>
+    </div>
+    <div class="bye in">
+      <svg class="pip lite" viewBox="0 0 100 100" aria-label="Pip">
+        <path class="stalk" d="M50 22 C50 15 53 10 58 8"/><circle class="bulb" cx="59" cy="7.5" r="4.5"/>
+        <ellipse class="arm" cx="17" cy="71" rx="5" ry="8.5"/><ellipse class="arm" cx="83" cy="71" rx="5" ry="8.5"/>
+        <path class="shell" d="M50 20 C73 20 85 37 85 58 C85 79 70 89 50 89 C30 89 15 79 15 58 C15 37 27 20 50 20 Z"/>
+        <rect class="eye" x="35" y="45" width="9" height="13" rx="4.5"/><rect class="eye" x="56" y="45" width="9" height="13" rx="4.5"/>
+        <circle class="cheek" cx="30" cy="64" r="3.5"/><circle class="cheek" cx="70" cy="64" r="3.5"/><path class="smile" d="M45 66.5 Q50 70.5 55 66.5"/>
+      </svg>
+      <div class="hand" style="font-size:clamp(34px,3.4vw,56px);margin-top:10px;transform:rotate(-4deg)">thanks for scrolling!</div>
+      <div class="links">Live demo, code and video are linked in the README.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+// word fill paragraph: *word marks a red word
+const fp = $('#fillp');
+fp.innerHTML = fp.textContent.trim().split(/\s+/).map(w => w.startsWith('*') ? `<span class="red">${w.slice(1)}</span>` : `<span>${w}</span>`).join(' ');
+const words = $$('span', fp);
+const tabs = $$('.tab');
+
+// rail stops
+const stops = $$('[data-stop]');
+const rail = $('#rail'), fill = $('#railfill'), rider = $('#rider');
+const dots = stops.map(() => { const i = document.createElement('i'); rail.appendChild(i); return i; });
+
+// count-ups
+const counted = new WeakSet();
+function countUp(el) {
+  if (counted.has(el)) return; counted.add(el);
+  const to = +el.dataset.count, t0 = performance.now(), dur = 1200;
+  const step = (t) => { const k = clamp((t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// reveal on enter
+const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); $$('[data-count]', e.target).forEach(countUp); if (e.target.id === 'arch') drawWires(); } }), { threshold: .25 });
+$$('.in').forEach(el => io.observe(el));
+
+// architecture wires
+function drawWires() {
+  const svg = $('#wires'), box = $('#arch').getBoundingClientRect();
+  const r = (el) => { const b = el.getBoundingClientRect(); return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top, cy: b.top - box.top + b.height / 2, cx: b.left - box.left + b.width / 2 }; };
+  const c = r($('#n-client')), s = r($('#n-server')), d = r($('#n-db'));
+  const paths = [`M${c.r} ${c.cy} C ${(c.r + s.l) / 2} ${c.cy}, ${(c.r + s.l) / 2} ${s.cy}, ${s.l} ${s.cy}`, `M${s.cx} ${s.b} L ${d.cx} ${d.t}`];
+  $$('#n-tools .node').forEach(n => { const t = r(n); paths.push(`M${s.r} ${s.cy} C ${(s.r + t.l) / 2} ${s.cy}, ${(s.r + t.l) / 2} ${t.cy}, ${t.l} ${t.cy}`); });
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = paths.map((p, i) => `<path pathLength="1" style="transition-delay:${.2 + i * .08}s" d="${p}"/>`).join('');
+}
+addEventListener('resize', () => { if ($('#arch').classList.contains('seen')) { drawWires(); } });
+
+const prog = (el) => { const b = el.getBoundingClientRect(); return clamp(-b.top / (b.height - innerHeight)); };
+const steps = $$('.step'), imgs = $$('#stack img');
+const chips = $$('#flow .chip, #flow .arrow');
+const track = $('#track');
+
+function frame() {
+  const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+  // rail + Pip
+  const total = clamp(scrollY / max), railH = rail.getBoundingClientRect().height;
+  fill.style.height = (total * 100) + '%';
+  rider.style.transform = `translateY(${total * railH - 20}px)`;
+  stops.forEach((s, i) => { const top = s.offsetTop / (max || 1); dots[i].style.top = (clamp(top) * 100) + '%'; dots[i].classList.toggle('done', scrollY + vh * .5 >= s.offsetTop); });
+  // which background is Pip over?
+  const under = document.elementsFromPoint(26, rider.getBoundingClientRect().top + 20).find(e => e.matches && e.matches('[data-stop]'));
+  rider.classList.toggle('lite', !!under && under.classList.contains('dark'));
+  // problem: tabs then words
+  $('#hero').style.setProperty('--hp', prog($('#hero')));
+  const p1 = prog($('#problem'));
+  tabs.forEach((t, i) => t.style.setProperty('--t', clamp((p1 * 2.2 - i * .1) * 3)));
+  const wp = clamp((p1 - .15) / .75);
+  words.forEach((w, i) => w.classList.toggle('lit', i / words.length < wp));
+  // one place
+  const p2 = prog($('#oneplace'));
+  $('#oneplace').style.setProperty('--p', clamp(p2 / .6));
+  $('#oneplace').style.setProperty('--ring', p2 > .7 ? 1 : 0);
+  // olostep sideways
+  const p3 = prog($('#olostep'));
+  track.style.setProperty('--dist', Math.max(0, track.scrollWidth - innerWidth + innerWidth * .12) + 'px');
+  track.style.setProperty('--p', clamp((p3 - .08) / .84));
+  // screens
+  let act = 0; steps.forEach((s, i) => { const b = s.getBoundingClientRect(); if (b.top < vh * .55) act = i; });
+  steps.forEach((s, i) => s.classList.toggle('act', i === act));
+  imgs.forEach((im, i) => im.classList.toggle('act', i === act));
+  // flow chips light in order
+  const p4 = prog($('#flow'));
+  chips.forEach((c, i) => c.classList.toggle('on', i / chips.length < p4 * 1.15));
+  // phones fan out
+  $('#phone').style.setProperty('--p', clamp(prog($('#phone')) / .7));
+}
+let ticking = false;
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, { passive: true });
+addEventListener('resize', frame);
+frame();
+}
+</script>
+</body>
+</html>

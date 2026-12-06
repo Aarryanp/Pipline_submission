@@ -1,0 +1,109 @@
+# Pipline
+
+**Your AI career agent, powered by Olostep.** Pip reads your resume once, then finds the internships, jobs, hackathons and paying local clients that fit you, checks hackathon rules for you, and drafts the outreach email. Nothing is sent until you press Approve.
+
+Built for **Homingo Hack Days, Edition 01** · Track: LLM apps · Team: Applied Intelligence (Aarryan and Aditi)
+
+## Try it
+
+| | |
+| --- | --- |
+| **On a laptop** | Open **https://pitch-proof.vercel.app** in any browser |
+| **On a phone** | Install it as an app (steps below). It's laid out for phones and opens full screen, like a native app |
+| **Demo video** | Coming in a few minutes |
+| **Pitch deck** | Live deck: https://pitch-proof.vercel.app/deck/index.html · offline copy in [`deck/`](deck/index.html) |
+| **Code** | https://github.com/Aarryanp/PitchProof |
+
+### On a phone
+
+<img src="phone-qr.png" alt="QR code for pitch-proof.vercel.app" width="180" align="right">
+
+Scan the code or open **pitch-proof.vercel.app** on your phone, then:
+
+- **iPhone (Safari):** tap Share, then **Add to Home Screen**.
+- **Android (Chrome):** tap the ⋮ menu, then **Install app** (or **Add to home screen**).
+
+Open Pipline from the new icon on your home screen. It opens full screen like a normal app.
+
+<br clear="right">
+
+The link opens on a short welcome page. Press **Get started** and sign in with Google to use Pipline with your own resume.
+
+## What it does and for whom
+
+Pipline is for students and early-career developers whose next step is scattered across a dozen sites. It does four jobs:
+
+1. **Resume.** Upload your resume once. Pip reads it in about 5 seconds, points out what hiring software would trip on, and fills in your profile so you never type it again.
+2. **Opportunities.** No more checking Unstop, Internshala, Devfolio and Wellfound every morning. Pip reads them, puts the ones that suit you at the top, and says why each fits and how many days are left.
+3. **Brief2Proof.** Hackathon rules are long and easy to miss. Join one and Pip turns them into a short team checklist, then checks your entry against it before you submit (for example: "Demo video under 3 minutes. Yours is 4:20."). Every rule shows the exact line it came from. Teammates open one link without signing in.
+4. **Clients.** Pick what you offer, a kind of business and a city. Olostep finds local businesses on Google Maps and reads their websites; PageSpeed measures the problem. A business gets an email only if there is hard evidence (a number or a clear yes/no). Pip drafts a short email in your voice, and Gmail sends it from your account after you press Approve.
+
+Pip, the assistant, talks, gives tips and gives a tour of every screen. The app installs on a phone like a native app.
+
+## Olostep at the core
+
+Olostep does the reading: the job sites, the business websites and the hackathon rules all come through it. Google Maps and Places add where a business is, and PageSpeed adds how fast its site opens.
+
+| Olostep feature | Used for |
+| --- | --- |
+| Scrapes | Unstop's public feed, Internshala, Devfolio and Wellfound listings; business websites; hackathon briefs for Brief2Proof |
+| Google Maps parser | Finding local businesses in a city |
+| `@olostep/extract-emails`, `@olostep/extract-socials` parsers | Finding the right contact for a business |
+| `llm_extract` | A short profile of each business |
+| Maps | The list of pages on a business website, so the right ones get checked |
+| Searches | Finding more local businesses on the web |
+| Answers | "Is this company real?" checks before you apply |
+
+Every page is cached, so each one costs credits only once.
+
+## Evidence
+
+We wrote 12 practice project reports and hid mistakes in them on purpose (a missing repo, no licence, a video that runs too long), with the right answers written down first. Then Brief2Proof and plain Gemini, on the same model (Gemini 3.5 Flash), checked each one against 8 rules.
+
+In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged something that was fine. Plain Gemini missed 4 of 15.
+
+| Method | Checks right | Real defects missed | False alarms |
+| --- | --- | --- | --- |
+| Brief2Proof | 79 of 80 (99%) | 0 of 13 | 0 of 67 |
+| Plain Gemini | 83 of 88 (94%) | 4 of 15 | 1 of 73 |
+
+## How to install
+
+```bash
+git clone https://github.com/Aarryanp/PitchProof.git pipline
+cd pipline
+npm install
+cp .env.example .env.local   # then fill in the keys listed there
+```
+
+Run the SQL in `supabase/` in your Supabase project's SQL editor.
+
+## How to run
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000. Without keys, every screen shows example data.
+
+## AI tools, models and libraries used
+
+| Name | What it was used for |
+| --- | --- |
+| Olostep API | Scraping listings, Google Maps parser, email and social parsers, llm_extract, Search |
+| Gemini Flash-Lite, Gemini Flash (2.5 and 3.5), Gemini 2.5 Flash TTS (Google AI Studio) | Reading resumes, ATS checks, matching reasons, Brief2Proof, email drafts, Pip's replies and voice |
+| Google PageSpeed Insights API | Real phone speed scores for business websites |
+| Gmail API | Sending approved emails from the student's own Gmail |
+| Google Maps JavaScript API | The Clients map |
+| Next.js 16, React 19, TypeScript | The app |
+| Tailwind CSS, shadcn/ui, Lucide icons, Manrope | Look and feel |
+| Supabase | Postgres database, sign-in, row-level security |
+| Vercel | Hosting |
+| Claude Code (Anthropic) | AI pair programmer used to write and explain the code |
+
+## What we'd add next
+
+- Skill packs beyond web work: design, video, data, writing
+- Olostep monitors to catch new listings the hour they open
+- Google app verification so every student can connect Gmail
+- Servers in Mumbai so every screen feels instant from India
