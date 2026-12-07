@@ -28,21 +28,6 @@ Open Pipline from the new icon on your home screen. It opens full screen like a 
 
 The link opens on a short welcome page. Press **Get started** and sign in with Google to use Pipline with your own resume.
 
-## Since submission (7 Dec)
-
-We kept working after we submitted. The demo video shows the app as it was on 6 Dec; everything below is live now.
-
-- **Moved to Mumbai.** The server (Vercel) and the database (Supabase) now both run in Mumbai instead of Sydney, so screens open faster from India.
-- **Startups and government jobs.** Find businesses can now look for startups across India, from Startup India and Y Combinator's list, and the email asks if they need help, with one project from your resume. Opportunities also reads NCS (ncs.gov.in), the government's National Career Service. Both come through Olostep.
-- **Follow-ups and replies.** After 4 days with no reply, a short follow-up waits for your OK (at most 2, never after a reply or a no). When a business writes back, paste it in and Pip drafts your answer.
-- **Undo, and nothing lost.** Email drafts save as you type. Approve and Skip wait 5 seconds with an Undo button.
-- **An honest match %.** The number is the share of asked skills you really have. Each listing shows what's missing, can write a short application note, and can go to your calendar. "Not for me" hides a listing and moves similar ones down.
-- **What customers see.** The business page shows the website loading frame by frame on a phone, from Google's own speed test.
-- **Pip can do things.** Pip knows your best matches, the listing on screen and the emails waiting, and offers one action on a card. New tips wait on Pip's button until you tap it.
-- **Feels like a phone app.** Phone alerts (at most 2 a day, about drafts waiting, deadlines and strong matches), the back gesture closes what's open, a light buzz on real buttons only, and a sharp Pip that floats on the launch screen.
-- **A backup for every outside call.** AI goes Gemini, then Groq, then OpenRouter. If Olostep can't read a page, Jina Reader tries. If both fail, you see the last saved result.
-- **Fair limits and sign-in.** Each student gets 60 chats with Pip and 1 Find businesses run a day. Only the welcome page is public; app screens ask you to sign in first.
-
 ## What it does and for whom
 
 Pipline is for students and early-career developers whose next step is scattered across a dozen sites. It does four jobs:
@@ -53,6 +38,19 @@ Pipline is for students and early-career developers whose next step is scattered
 4. **Clients.** Pick what you offer, a kind of business and a city. Olostep finds local businesses on Google Maps and reads their websites; PageSpeed measures the problem. Or pick Startups to reach young companies anywhere in India. A business gets an email only if there is hard evidence (a number or a clear yes/no). Pip drafts a short email in your voice, and Gmail sends it from your account after you press Approve.
 
 Pip, the assistant, talks, gives tips and gives a tour of every screen. The app installs on a phone like a native app.
+
+## The little things
+
+- **Close to home.** The server (Vercel) and the database (Supabase) both run in Mumbai, near the students using it.
+- **Startups and government jobs.** Find businesses can also look for startups across India, from Startup India and Y Combinator's list, and the email asks if they need help, with one project from your resume. Opportunities also reads NCS (ncs.gov.in), the government's National Career Service. Both come through Olostep.
+- **Follow-ups and replies.** After 4 days with no reply, a short follow-up waits for your OK (at most 2, never after a reply or a no). When a business writes back, paste it in and Pip drafts your answer.
+- **Undo, and nothing lost.** Email drafts save as you type. Approve and Skip wait 5 seconds with an Undo button.
+- **An honest match %.** The number is the share of asked skills you really have. Each listing shows what's missing, can write a short application note, and can go to your calendar. "Not for me" hides a listing and moves similar ones down.
+- **What customers see.** The business page shows the website loading frame by frame on a phone, from Google's own speed test.
+- **Pip can do things.** Pip knows your best matches, the listing on screen and the emails waiting, and offers one action on a card. New tips wait on Pip's button until you tap it.
+- **Feels like a phone app.** Phone alerts (at most 2 a day, about drafts waiting, deadlines and strong matches), the back gesture closes what's open, a light buzz on real buttons only, and a sharp Pip that floats on the launch screen.
+- **A backup for every outside call.** AI goes Gemini, then Groq, then OpenRouter. If Olostep can't read a page, Jina Reader tries. If both fail, you see the last saved result.
+- **Fair limits and sign-in.** Each student gets 60 chats with Pip and 1 Find businesses run a day. Only the welcome page is public; app screens ask you to sign in first.
 
 ## Olostep at the core
 
