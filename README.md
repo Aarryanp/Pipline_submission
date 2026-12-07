@@ -28,6 +28,17 @@ Open Pipline from the new icon on your home screen. It opens full screen like a 
 
 The link opens on a short welcome page. Press **Get started** and sign in with Google to use Pipline with your own resume.
 
+## Since submission (7 Dec)
+
+We kept working after we submitted. The demo video shows the app as it was on 6 Dec; these are live now.
+
+- **Phone first.** The welcome page opens with a tall promo video, and Pip's story is a stack of cards you scroll through, each with a step label.
+- **Opportunities, mixed.** The top of the list now mixes Unstop, Internshala, Wellfound and Devfolio, so the best match comes first wherever it was posted.
+- **Pip says hi right away.** After setup Pip greets you at once, with a loading bar while your profile saves.
+- **Phone alerts.** At most 2 a day, at 9 AM IST, about drafts waiting, deadlines and strong new matches. They use saved data, so they cost no extra reads.
+- **A backup for every outside call.** AI goes Gemini, then Groq, then OpenRouter. If Olostep can't read a page, Jina Reader tries. If both fail, you see the last saved result.
+- **Fair limits.** Each student gets 60 chats with Pip and 1 Find businesses run a day, so credits last for everyone.
+
 ## What it does and for whom
 
 Pipline is for students and early-career developers whose next step is scattered across a dozen sites. It does four jobs:
@@ -72,6 +83,8 @@ In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged some
 | --- | --- |
 | Olostep API | Scraping listings, Google Maps parser, email and social parsers, llm_extract, Search |
 | Gemini Flash-Lite, Gemini Flash (2.5 and 3.5), Gemini 2.5 Flash TTS (Google AI Studio) | Reading resumes, ATS checks, matching reasons, Brief2Proof, email drafts, Pip's replies and voice |
+| Groq, OpenRouter | Backups when Gemini is busy (Groq Whisper also backs up Pip's voice input) |
+| Jina Reader | Reads a page when Olostep can't |
 | Google PageSpeed Insights API | Real phone speed scores for business websites |
 | Gmail API | Sending approved emails from the student's own Gmail |
 | Google Maps JavaScript API | The Clients map |
