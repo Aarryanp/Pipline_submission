@@ -30,23 +30,27 @@ The link opens on a short welcome page. Press **Get started** and sign in with G
 
 ## Since submission (7 Dec)
 
-We kept working after we submitted. The demo video shows the app as it was on 6 Dec; these are live now.
+We kept working after we submitted. The demo video shows the app as it was on 6 Dec; everything below is live now.
 
-- **Phone first.** The welcome page opens with a tall promo video, and Pip's story is a stack of cards you scroll through, each with a step label.
-- **Opportunities, mixed.** The top of the list now mixes Unstop, Internshala, Wellfound and Devfolio, so the best match comes first wherever it was posted.
-- **Pip says hi right away.** After setup Pip greets you at once, with a loading bar while your profile saves.
-- **Phone alerts.** At most 2 a day, at 9 AM IST, about drafts waiting, deadlines and strong new matches. They use saved data, so they cost no extra reads.
+- **Moved to Mumbai.** The server (Vercel) and the database (Supabase) now both run in Mumbai instead of Sydney, so screens open faster from India.
+- **Startups and government jobs.** Find businesses can now look for startups across India, from Startup India and Y Combinator's list, and the email asks if they need help, with one project from your resume. Opportunities also reads NCS (ncs.gov.in), the government's National Career Service. Both come through Olostep.
+- **Follow-ups and replies.** After 4 days with no reply, a short follow-up waits for your OK (at most 2, never after a reply or a no). When a business writes back, paste it in and Pip drafts your answer.
+- **Undo, and nothing lost.** Email drafts save as you type. Approve and Skip wait 5 seconds with an Undo button.
+- **An honest match %.** The number is the share of asked skills you really have. Each listing shows what's missing, can write a short application note, and can go to your calendar. "Not for me" hides a listing and moves similar ones down.
+- **What customers see.** The business page shows the website loading frame by frame on a phone, from Google's own speed test.
+- **Pip can do things.** Pip knows your best matches, the listing on screen and the emails waiting, and offers one action on a card. New tips wait on Pip's button until you tap it.
+- **Feels like a phone app.** Phone alerts (at most 2 a day, about drafts waiting, deadlines and strong matches), the back gesture closes what's open, a light buzz on real buttons only, and a sharp Pip that floats on the launch screen.
 - **A backup for every outside call.** AI goes Gemini, then Groq, then OpenRouter. If Olostep can't read a page, Jina Reader tries. If both fail, you see the last saved result.
-- **Fair limits.** Each student gets 60 chats with Pip and 1 Find businesses run a day, so credits last for everyone.
+- **Fair limits and sign-in.** Each student gets 60 chats with Pip and 1 Find businesses run a day. Only the welcome page is public; app screens ask you to sign in first.
 
 ## What it does and for whom
 
 Pipline is for students and early-career developers whose next step is scattered across a dozen sites. It does four jobs:
 
 1. **Resume.** Upload your resume once. Pip reads it in about 5 seconds, points out what hiring software would trip on, and fills in your profile so you never type it again.
-2. **Opportunities.** No more checking Unstop, Internshala, Devfolio and Wellfound every morning. Pip reads them, puts the ones that suit you at the top, and says why each fits and how many days are left.
+2. **Opportunities.** No more checking Unstop, Internshala, Devfolio, Wellfound and NCS every morning. Pip reads them, puts the ones that suit you at the top, and says why each fits and how many days are left.
 3. **Brief2Proof.** Hackathon rules are long and easy to miss. Join one and Pip turns them into a short team checklist, then checks your entry against it before you submit (for example: "Demo video under 3 minutes. Yours is 4:20."). Every rule shows the exact line it came from. Teammates open one link without signing in.
-4. **Clients.** Pick what you offer, a kind of business and a city. Olostep finds local businesses on Google Maps and reads their websites; PageSpeed measures the problem. A business gets an email only if there is hard evidence (a number or a clear yes/no). Pip drafts a short email in your voice, and Gmail sends it from your account after you press Approve.
+4. **Clients.** Pick what you offer, a kind of business and a city. Olostep finds local businesses on Google Maps and reads their websites; PageSpeed measures the problem. Or pick Startups to reach young companies anywhere in India. A business gets an email only if there is hard evidence (a number or a clear yes/no). Pip drafts a short email in your voice, and Gmail sends it from your account after you press Approve.
 
 Pip, the assistant, talks, gives tips and gives a tour of every screen. The app installs on a phone like a native app.
 
@@ -56,7 +60,7 @@ Olostep does the reading: the job sites, the business websites and the hackathon
 
 | Olostep feature | Used for |
 | --- | --- |
-| Scrapes | Unstop's public feed, Internshala, Devfolio and Wellfound listings; business websites; hackathon briefs for Brief2Proof |
+| Scrapes | Unstop's public feed, Internshala, Devfolio, Wellfound and NCS listings; Startup India and Y Combinator startup lists; business websites; hackathon briefs for Brief2Proof |
 | Google Maps parser | Finding local businesses in a city |
 | `@olostep/extract-emails`, `@olostep/extract-socials` parsers | Finding the right contact for a business |
 | `llm_extract` | A short profile of each business |
@@ -90,8 +94,8 @@ In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged some
 | Google Maps JavaScript API | The Clients map |
 | Next.js 16, React 19, TypeScript | The app |
 | Tailwind CSS, shadcn/ui, Lucide icons, Manrope | Look and feel |
-| Supabase | Postgres database, sign-in, row-level security |
-| Vercel | Hosting |
+| Supabase | Postgres database, sign-in, row-level security (Mumbai) |
+| Vercel | Hosting (Mumbai) |
 | Claude Code (Anthropic) | AI pair programmer used to write and explain the code |
 
 ## What we'd add next
@@ -99,4 +103,4 @@ In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged some
 - Skill packs beyond web work: design, video, data, writing
 - Olostep monitors to catch new listings the hour they open
 - Google app verification so every student can connect Gmail
-- Servers in Mumbai so every screen feels instant from India
+- Read business replies inside the app, with no pasting
