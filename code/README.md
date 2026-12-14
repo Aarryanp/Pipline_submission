@@ -41,7 +41,6 @@ Built for Homingo Hack Days, Edition 01 (LLM apps track) by Team Applied Intelli
 ## Where to read more
 
 - `HOW-IT-WORKS.md`: every part in plain words, with its files and how to test it.
-- `CLAUDE.md` and `AGENTS.md`: rules for the AI coding assistant.
 - `scripts/`: small scripts that run single steps on their own.
 
 ## Built with
