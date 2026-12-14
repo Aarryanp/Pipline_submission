@@ -1,0 +1,1138 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Colours for the whole app (shadcn/ui tokens).
+   Look "Proof sheet" (5 Dec): like an audit marked with a highlighter.
+   Plain white page, flat white boxes with a thin border, near-black text and
+   black buttons. The yellow highlighter (--mark) is used ONLY on real numbers
+   that came from a tool (9.1 s, 28/100, a resume score), so yellow always
+   means "this is proof". Green, amber and red only carry meaning (good,
+   waiting, problem). Dark mode follows the computer, or the switch up top. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #101418;
+  --card: #ffffff;
+  --card-foreground: #161616;
+  --popover: #ffffff;
+  --popover-foreground: #161616;
+  --primary: #161616;
+  --primary-foreground: #ffffff;
+  --primary-soft: #0000000c;
+  --secondary: #0000000a;
+  --secondary-foreground: #161616;
+  --muted: #0000000a;
+  --muted-foreground: #5f6570;
+  --accent: #0000000d;
+  --accent-foreground: #161616;
+  --destructive: #c2412d;
+  --destructive-soft: #c2412d17;
+  --border: #e4e2dc;
+  --input: #00000024;
+  --ring: #161616;
+  --ink: #161616;
+  --on-ink: #ffffff;
+  /* Meaning colours: green = good, amber = waiting, red = problem */
+  --ok: #2d7a4e;
+  --ok-ink: #2d7a4e;
+  --ok-soft: #2d7a4e17;
+  --waiting: #a3620f;
+  --waiting-soft: #a3620f17;
+  --highlight: #fff3b0;
+  --mark: #ffd84a;
+  --on-mark: #101418;
+  --status-replied: #2d7a4e;
+  --status-waiting: #d08a1e;
+  --status-skipped: #b3aea4;
+  --dot: #0000001f;
+  --dot-lit: #00000066;
+  --nav: #ffffffe6;
+  /* top bars are solid: Safari 26's glass toolbar shows whatever scrolls under a see-through bar */
+  --bar: #ffffff;
+  --shadow-card: 0 0 0 1px #e4e2dc;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1012;
+  --foreground: #efeeea;
+  --card: #16171af2;
+  --card-foreground: #efeeea;
+  --popover: #1b1c20;
+  --popover-foreground: #efeeea;
+  --primary: #efeeea;
+  --primary-foreground: #111111;
+  --primary-soft: #ffffff12;
+  --secondary: #ffffff0f;
+  --secondary-foreground: #efeeea;
+  --muted: #ffffff0d;
+  --muted-foreground: #a6a39c;
+  --accent: #ffffff12;
+  --accent-foreground: #efeeea;
+  --destructive: #ff8a75;
+  --destructive-soft: #ff8a751f;
+  --border: #ffffff1c;
+  --input: #ffffff2b;
+  --ring: #efeeea;
+  --ink: #efeeea;
+  --on-ink: #111111;
+  --ok: #72c795;
+  --ok-ink: #72c795;
+  --ok-soft: #72c7951f;
+  --waiting: #e5aa52;
+  --waiting-soft: #e5aa521f;
+  --highlight: #3d3418;
+  --mark: #f5cf3d;
+  --on-mark: #101418;
+  --status-replied: #72c795;
+  --status-waiting: #e5aa52;
+  --status-skipped: #6b6862;
+  --dot: #ffffff1c;
+  --dot-lit: #ffffff59;
+  --nav: #1d1e22d9;
+  --bar: #1d1e22;
+  --shadow-card: 0 0 0 1px #ffffff1c, 0 1px 0 #ffffff0a inset;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --shadow-card: var(--shadow-card);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-waiting: var(--waiting);
+  --color-waiting-soft: var(--waiting-soft);
+  --color-highlight: var(--highlight);
+  --color-mark: var(--mark);
+  --color-on-mark: var(--on-mark);
+  --color-status-replied: var(--status-replied);
+  --color-status-waiting: var(--status-waiting);
+  --color-status-skipped: var(--status-skipped);
+  /* Corners, all from one setting (--radius), so a style can square them in
+     one place. card = the big boxes (18px in Proof sheet). */
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-card: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html { background: var(--background); }
+  body {
+    @apply text-foreground;
+    /* The page colour lives on <html>, so the dot grid (z-index -1) shows through. */
+    background: transparent;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    /* A long word, email or link breaks onto the next line instead of
+       running out of its box (8 Dec, seen on a big Windows monitor). */
+    overflow-wrap: break-word;
+  }
+}
+
+/* Welcome screen animations (no extra library). Respect "reduce motion". */
+@keyframes pp-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pp-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pp-draw {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pp-slide {
+  0% { opacity: 0; transform: translateX(-24px); }
+  15%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: none; }
+}
+.pp-rise { opacity: 0; animation: pp-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.pp-pop { opacity: 0; animation: pp-pop 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.pp-draw { stroke-dasharray: 30; stroke-dashoffset: 30; animation: pp-draw 0.45s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-rise, .pp-pop { animation: none; opacity: 1; }
+  .pp-draw { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Sections that rise into view as you scroll (welcome page). Browsers that
+   can't tie animations to scrolling just show them. */
+@supports (animation-timeline: view()) {
+  .pp-reveal { animation: pp-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
+@media (prefers-reduced-motion: reduce) { .pp-reveal { animation: none; } }
+
+
+/* ---------- Touch feel ----------
+   Everything you can tap shrinks a little while pressed and springs back,
+   like a native app. No grey flash on tap in mobile browsers. */
+html { -webkit-tap-highlight-color: transparent; }
+/* Phones: nothing (like the moving word rows on the welcome page) can make the page slide sideways. "clip" keeps sticky bars working, "hidden" would not. */
+html, body { overflow-x: clip; }
+/* Small buttons (ticks, crosses, switches) get an invisible bigger area for
+   fingers on touch screens, so they are easy to hit without looking bigger. */
+@media (pointer: coarse) {
+  .hit { position: relative; }
+  .hit::after { content: ""; position: absolute; inset: -10px; }
+}
+.press { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms, box-shadow 160ms, color 160ms; }
+.press:active { transform: scale(0.96); }
+.press-soft:active { transform: scale(0.985); }
+
+/* Cards and list items settle in one after another (set --i on each). */
+@keyframes pp-settle {
+  from { opacity: 0.35; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.settle { animation: pp-settle 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 8) * 30ms); }
+
+/* Shimmer placeholders while a screen loads. */
+@keyframes pp-shimmer { to { background-position: -200% 0; } }
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, var(--muted) 0%, var(--accent) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: pp-shimmer 1.3s linear infinite;
+}
+
+/* ---------- Screen changes (React <ViewTransition>) ----------
+   Tabs: the new screen fades up gently. Opening a lead slides in from the
+   right; going back slides in from the left. Loading placeholders fade out
+   quickly, then the real content rises in. */
+@keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-rise { from { transform: translateY(6px); } to { transform: none; } }
+@keyframes vt-slide { from { translate: var(--vt-offset); } to { translate: 0; } }
+/* Clean changes: the old screen goes away at once (no blending of two
+   screens), then the new one fades in with a small move. */
+::view-transition-group(*) { animation: none; }
+::view-transition-old(*) { animation: none; opacity: 0; }
+::view-transition-new(*) { animation: none; }
+::view-transition-new(.tab), ::view-transition-new(.content-in) { animation: 180ms ease-out both vt-fade, 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-rise; }
+::view-transition-new(.nav-forward) { --vt-offset: 16px; animation: 180ms ease-out both vt-fade, 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-slide; }
+::view-transition-new(.nav-back) { --vt-offset: -16px; animation: 180ms ease-out both vt-fade, 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-slide; }
+
+/* ---------- Logo animation (splash screens) ----------
+   The highlighter swipes across, the check draws on top, the name rises and
+   gets its own highlighter stroke. */
+@keyframes pipmark-drop { 0% { opacity: 0; transform: translateY(-38px) scale(.9, 1.1); } 55% { opacity: 1; transform: translateY(0) scale(1.12, .86); } 75% { transform: translateY(-6px) scale(.96, 1.04); } 100% { transform: none; } }
+@keyframes pipmark-bulb { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 6px var(--mark)); } }
+.pipmark-drop { transform-box: fill-box; transform-origin: 50% 100%; animation: pipmark-drop 620ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both; }
+.pipmark-bulb { animation: pipmark-bulb 900ms ease-in-out 620ms 2; }
+/* Pip feels alive on the splash (7 Dec): once it lands it bobs up and down
+   (one full float every 1.8 s), its shadow shrinks as it rises, the antenna
+   sways a little, the arms wave slightly and it blinks. Small moves on purpose. */
+@keyframes pipmark-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes pipmark-shadow { 0%, 100% { transform: scaleX(1); opacity: .12; } 50% { transform: scaleX(.8); opacity: .07; } }
+@keyframes pipmark-shadow-in { from { opacity: 0; } }
+@keyframes pipmark-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes pipmark-arm-l { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } }
+@keyframes pipmark-arm-r { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-8deg); } }
+@keyframes pipmark-blink { 0%, 8%, 100% { transform: scaleY(1); } 4% { transform: scaleY(.12); } }
+.pipmark-float { animation: pipmark-float 1.8s ease-in-out 520ms infinite; }
+.pipmark-shadow { transform-box: fill-box; transform-origin: center; animation: pipmark-shadow-in 400ms ease-out 300ms both, pipmark-shadow 1.8s ease-in-out 520ms infinite; }
+.pipmark-sway { transform-origin: 50px 21px; animation: pipmark-sway 1.6s ease-in-out 600ms infinite; }
+.pipmark-arm-l { transform-box: fill-box; transform-origin: 70% 15%; animation: pipmark-arm-l 1.2s ease-in-out 600ms infinite; }
+.pipmark-arm-r { transform-box: fill-box; transform-origin: 30% 15%; animation: pipmark-arm-r 1.2s ease-in-out 600ms infinite; }
+.pipmark-blink { transform-box: fill-box; transform-origin: center; animation: pipmark-blink 3s ease-in-out 750ms infinite; }
+@keyframes logo-swipe { from { transform: scaleX(0); } }
+@keyframes logo-draw { to { stroke-dashoffset: 0; } }
+@keyframes logo-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes logo-under { to { background-size: 100% 0.36em; } }
+.logo-swipe { transform-box: fill-box; transform-origin: left center; animation: logo-swipe 400ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both; }
+.logo-draw { stroke-dasharray: 64; stroke-dashoffset: 64; animation: logo-draw 360ms ease-out 420ms forwards; }
+.logo-rise { display: block; animation: logo-rise 450ms cubic-bezier(0.2, 0.8, 0.2, 1) 560ms both; }
+.logo-under { background: linear-gradient(var(--mark), var(--mark)) no-repeat left bottom / 0% 0.36em; animation: logo-under 380ms cubic-bezier(0.2, 0.8, 0.2, 1) 820ms forwards; }
+
+/* ---------- Splash (shown once each time the app is opened) ---------- */
+@keyframes pp-splash-out { to { opacity: 0; visibility: hidden; } }
+.splash { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: var(--background); animation: pp-splash-out 300ms ease-in 1800ms both; pointer-events: none; }
+html.pp-splash-seen .splash { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active, .press-soft:active { transform: none; }
+  .settle { animation: none; }
+  .splash { display: none; }
+  .logo-swipe, .logo-rise, .pipmark-drop, .pipmark-bulb, .pipmark-float, .pipmark-shadow, .pipmark-sway, .pipmark-arm-l, .pipmark-arm-r, .pipmark-blink { animation: none; }
+  .logo-draw { animation: none; stroke-dashoffset: 0; }
+  .logo-under { animation: none; background-size: 100% 0.36em; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* The top bar, side menu and tab bar stay still while screens change. */
+::view-transition-group(topbar),
+::view-transition-group(tabbar),
+::view-transition-group(sidenav) { animation: none; z-index: 50; }
+
+/* Bottom sheet (used after Approve). */
+@keyframes pp-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.pp-sheet { animation: pp-sheet-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.pp-sheet-out { animation: pp-sheet-in 260ms cubic-bezier(0.5, 0, 0.75, 0) reverse both; }
+.pp-scrim { animation: pp-fade-in 300ms ease-out both; }
+.pp-scrim-out { animation: pp-fade-in 260ms ease-in reverse both; }
+@media (prefers-reduced-motion: reduce) { .pp-sheet, .pp-sheet-out, .pp-scrim, .pp-scrim-out { animation: none; } }
+
+/* Bars grow from the left when Results opens. */
+@keyframes pp-grow { from { transform: scaleX(0); } to { transform: none; } }
+.pp-grow { animation: pp-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both; }
+@media (prefers-reduced-motion: reduce) { .pp-grow { animation: none; } }
+
+/* Onboarding and tour steps slide like pages in a native app. */
+@keyframes pp-step { from { opacity: 0; translate: var(--from, 32px) 0; } to { opacity: 1; translate: 0 0; } }
+.pp-step-fwd { --from: 36px; animation: pp-step 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pp-step-back { --from: -36px; animation: pp-step 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pp-step-fwd, .pp-step-back { animation: none; } }
+
+/* ---------- Sign in moves (6 Dec: "way too instant, abrupt") ----------
+   Going to Sign in, or leaving it, the page you're on fades out first
+   (html.pp-page-out, set by components/page-moves.tsx), then the next page
+   fades in (html.pp-page-in). The Sign in card rises in from a soft blur.
+   Google: a dark curtain closes before leaving for Google, and after
+   signing in the app opens behind that curtain, which lifts away.
+   Only opacity changes on whole pages, so fixed parts (Pip, menus) stay put. */
+@keyframes pp-auth-card { from { opacity: 0; transform: translateY(26px) scale(0.96); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pp-page-in { from { opacity: 0; } }
+.pp-auth-card { animation: pp-auth-card 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* A transition, not an animation, so a page that arrives while this is on starts hidden. */
+html.pp-page-out body > * { opacity: 0; transition: opacity 240ms cubic-bezier(0.4, 0, 1, 1); }
+html.pp-page-out .pp-auth-card { animation: pp-auth-sink 240ms cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes pp-auth-sink { to { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(6px); } }
+html.pp-page-in body > * { animation: pp-page-in 420ms ease-out both; }
+
+@keyframes pp-curtain-open { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes pp-curtain-word-out { 0%, 55% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-16px); } }
+html.pp-arrive::after {
+  content: ""; position: fixed; inset: 0; z-index: 300; pointer-events: none; background: var(--foreground);
+}
+html.pp-arrive::before {
+  position: fixed; inset: 0; z-index: 301; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  color: var(--background); font-family: var(--font-manrope), sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em;
+}
+/* The hand-off to Google (app/sign-in/sign-in-form.tsx, GoogleHandoff). */
+@keyframes pp-g-in { from { opacity: 0; } }
+@keyframes pp-g-pop { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
+@keyframes pp-g-draw { from { stroke-dasharray: 0 100; opacity: 0; } }
+@keyframes pp-g-spin { to { transform: rotate(360deg); } }
+@keyframes pp-g-rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.pp-g-leave { animation: pp-g-in 280ms ease 60ms both; }
+.pp-g-dot { animation: pp-g-pop 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both; }
+.pp-g-ring { transform-origin: 50% 50%; animation: pp-g-spin 1.2s linear 900ms infinite; }
+.pp-g-arc { animation: pp-g-draw 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(380ms + var(--i, 0) * 80ms); }
+.pp-g-up { animation: pp-g-rise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 500ms) both; }
+html.pp-g-out .pp-auth-card { animation: pp-auth-sink 320ms cubic-bezier(0.4, 0, 1, 1) both; }
+html.pp-arrive { pointer-events: none; }
+html.pp-arrive::after { animation: pp-curtain-open 760ms cubic-bezier(0.7, 0, 0.2, 1) 520ms both; }
+html.pp-arrive::before { content: "You're in"; animation: pp-curtain-word-out 640ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-auth-card, html.pp-page-in body > *, html.pp-page-out .pp-auth-card { animation: none; }
+  html.pp-page-out body > * { transition: none; }
+  html.pp-arrive::before, html.pp-arrive::after { content: none; animation: none; }
+  .pp-g-leave, .pp-g-dot, .pp-g-ring, .pp-g-arc, .pp-g-up, html.pp-g-out .pp-auth-card { animation: none; }
+}
+
+/* The splash always stays on top, even while a screen change is animating. */
+::view-transition-group(splash) { animation: none; z-index: 200; }
+::view-transition-old(splash) { display: none; }
+::view-transition-new(splash) { animation: none; }
+
+/* ---------- Route line ----------
+   A list of steps drawn as stops on a metro line. Put .route on the <ol>,
+   and .stop (plus .is-ok, .is-bad or .is-live) on each <li>. The line runs
+   from each stop down to the next, coloured by how that stop went. */
+.route { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.route > .stop { position: relative; display: flex; gap: 12px; align-items: flex-start; }
+.route > .stop::before {
+  content: ""; position: absolute; left: 7px; top: 18px; bottom: -12px; width: 4px; border-radius: 2px;
+  background: var(--line, var(--border)); transform-origin: top; animation: pp-line 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.route > .stop:last-child::before { display: none; }
+.route > .stop > .dot {
+  position: relative; z-index: 1; flex: none; margin-top: 2px; width: 18px; height: 18px; border-radius: 999px;
+  background: var(--card); border: 4px solid var(--line, var(--input));
+  animation: pp-pop 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both; opacity: 1;
+}
+.route > .stop.is-ok { --line: var(--ok); }
+.route > .stop.is-bad { --line: var(--destructive); }
+.route > .stop.is-bad > .dot { background: var(--destructive); }
+.route > .stop.is-live { --line: var(--primary); }
+.route > .stop.is-live > .dot { animation: pp-live 1.1s ease-in-out infinite; }
+.route > .stop.is-live::before { display: none; }
+@keyframes pp-line { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes pp-live { 0%, 100% { box-shadow: 0 0 0 0 rgb(10 92 255 / 0.45); } 50% { box-shadow: 0 0 0 7px rgb(10 92 255 / 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .route > .stop::before, .route > .stop > .dot, .route > .stop.is-live > .dot { animation: none; }
+}
+
+/* Fit ring fills when it appears. */
+@keyframes pp-ring { from { stroke-dasharray: 0 100; } }
+.pp-ring { animation: pp-ring 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pp-ring { animation: none; } }
+
+/* Resume printing (Profile > Resume > Download PDF). On screen the print copy
+   is hidden; when printing, only that copy shows, on a plain white A4 page. */
+.print-resume { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  body > *:not(.print-resume) { display: none !important; }
+  body { background: #fff !important; }
+  .print-resume { display: block; }
+}
+
+/* ---------- Dot grid behind every screen ----------
+   A plain grid of dots, and a second, darker grid that only shows in a soft
+   circle around the pointer (it eases in when the pointer moves). */
+.dot-field { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(var(--dot) 1.1px, transparent 1.6px); background-size: 22px 22px; }
+.dot-field::after {
+  content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--dot-lit) 1.3px, transparent 1.8px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(circle 170px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 170px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+  opacity: var(--glow, 0); transition: opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) { .dot-field::after { display: none; } }
+/* Proof sheet look (5 Dec, Aarryan asked): instead of dots, a faint squared
+   notebook grid, fading out towards the bottom; its lines get darker in a soft
+   circle around the pointer. */
+.dot-field {
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(#000 0%, #0009 55%, #0003 100%);
+  mask-image: linear-gradient(#000 0%, #0009 55%, #0003 100%);
+}
+.dot-field::after { background-image: linear-gradient(var(--grid-lit) 1px, transparent 1px), linear-gradient(90deg, var(--grid-lit) 1px, transparent 1px); background-size: 28px 28px; }
+:root { --grid-line: #00000009; --grid-lit: #00000024; }
+:root[data-theme="dark"], .dark { --grid-line: #ffffff08; --grid-lit: #ffffff26; }
+
+/* ---------- Highlighter mark (Proof sheet look) ----------
+   <Mark> or .pp-mark: a yellow highlighter stroke behind a real number from
+   a tool. Only for measured numbers, never for decoration. */
+.pp-mark {
+  background: linear-gradient(transparent 10%, var(--mark) 10%, var(--mark) 90%, transparent 90%);
+  color: var(--on-mark);
+  padding: 0 0.2em;
+  margin: 0 -0.05em;
+  border-radius: 2px;
+  font-weight: 700;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Loading bar along the top while a new screen is on its way
+   (components/nav-progress.tsx). */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  height: 3px;
+  width: 100%;
+  background: var(--primary);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-progress[data-state="going"] {
+  opacity: 1;
+  transform: scaleX(0.85);
+  transition: transform 8s cubic-bezier(0.05, 0.9, 0.2, 1), opacity 0ms;
+}
+.nav-progress[data-state="done"] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 200ms ease-out, opacity 250ms ease 150ms;
+}
+
+/* Drop-down panels: a quick fade and drop into place. */
+/* Short notes like "Saved": visible for a moment, then fade away. */
+@keyframes pp-fade-later { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.pp-fade-later { animation: pp-fade-later 3.5s ease forwards; }
+
+/* Pip's speech bubble in Clients > How it works: the words pop in one by one. */
+@keyframes pp-pip-word { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.pp-pip-says { animation: pp-pop-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 0 100%; }
+.pp-pip-says > span { display: inline-block; white-space: pre; animation: pp-pip-word 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(120ms + var(--i, 0) * 55ms); }
+@media (prefers-reduced-motion: reduce) { .pp-pip-says, .pp-pip-says > span { animation: none; } }
+
+/* Stats band splash (6 Dec). Pointing at a column spreads dark ink from the
+   pointer: a white circle drawn in "difference" mode flips every colour under
+   it, so the edge of the ink inverts the text as it passes. The number pops,
+   an arrow slides in, and the chart steps back for one plain sentence that
+   says what the number means. On phones (no pointing) that sentence is just
+   shown above the chart. */
+.pp-splash { --x: 50%; --y: 35%; isolation: isolate; color: var(--foreground); }
+/* Neutral greys while splashed, so the flipped colours stay grey (never warm). */
+:root:not([data-theme="dark"]) .pp-splash:is(:hover, :has(:focus-visible)) { --foreground: #111111; --muted-foreground: #646464; }
+.pp-splash-ink {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: #ffffff; mix-blend-mode: difference;
+  clip-path: circle(0px at var(--x) var(--y));
+  transition: clip-path 680ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.pp-splash-num { transform-origin: 0 100%; transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pp-splash-arrow { opacity: 0; transform: translateX(-6px); transition: opacity 220ms ease, transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pp-splash-hint { margin-bottom: 0.75rem; font-size: 13px; line-height: 1.45; color: var(--muted-foreground); }
+.pp-splash-chart { transition: opacity 260ms ease, transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 260ms ease; }
+.pp-splash-cue { display: none; }
+.pp-splash:has(:focus-visible) .pp-splash-ink { clip-path: circle(150% at var(--x) var(--y)); }
+.pp-splash:has(:focus-visible) .pp-splash-num { transform: scale(1.08); }
+.pp-splash:has(:focus-visible) .pp-splash-arrow { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .pp-splash:hover .pp-splash-ink { clip-path: circle(150% at var(--x) var(--y)); }
+  .pp-splash:hover .pp-splash-num { transform: scale(1.08); }
+  .pp-splash:hover .pp-splash-arrow { opacity: 1; transform: none; }
+}
+/* Laptop with a mouse: the sentence waits over the chart and appears with the ink. */
+@media (hover: hover) and (min-width: 64rem) {
+  .pp-splash-cue { display: block; }
+  .pp-splash-body { min-height: 84px; }
+  .pp-splash-hint {
+    position: absolute; inset: 0; margin: 0; pointer-events: none;
+    font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -0.005em; color: var(--foreground);
+    opacity: 0; transform: translateY(10px); filter: blur(6px);
+    transition: opacity 200ms ease, transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 260ms ease;
+  }
+  .pp-splash:is(:hover, :has(:focus-visible)) .pp-splash-hint { opacity: 1; transform: none; filter: none; transition-delay: 140ms; }
+  .pp-splash:is(:hover, :has(:focus-visible)) .pp-splash-chart { opacity: 0.1; transform: translateY(8px); filter: blur(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-splash-ink { clip-path: none; opacity: 0; transition: opacity 200ms ease; }
+  .pp-splash:has(:focus-visible) .pp-splash-ink { clip-path: none; opacity: 1; }
+  .pp-splash-num, .pp-splash-arrow, .pp-splash-chart, .pp-splash-hint { transition: opacity 200ms ease; transform: none !important; filter: none !important; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .pp-splash:hover .pp-splash-ink { clip-path: none; opacity: 1; }
+}
+
+@keyframes pp-pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.pp-pop-in { animation: pp-pop-in 160ms cubic-bezier(0.2, 0.7, 0.2, 1) both; transform-origin: top; }
+
+/* "How it works" on Clients: each step slides up as it scrolls into view. */
+.pp-scroll-in { opacity: 0; transform: translateY(28px); transition: opacity 600ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pp-scroll-in[data-seen="true"] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-pop-in { animation: none; }
+  .pp-scroll-in { opacity: 1; transform: none; transition: none; }
+}
+
+/* Scroll motion (components/scroll-fx.tsx and the Clients "How it works").
+   BlurWords: each word of a heading comes into focus in turn. */
+.pp-words .w { display: inline-block; opacity: 0; }
+.pp-words[data-seen="true"] .w { animation: pp-blur-word 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(min(var(--w, 0), 10) * 28ms); }
+@keyframes pp-blur-word { from { opacity: 0.2; filter: blur(4px); transform: translateY(0.18em); } to { opacity: 1; filter: blur(0); transform: none; } }
+/* FillText: words go from faint to full as --p (0 to 1) grows with scroll. */
+.pp-fill .w { opacity: clamp(0.2, calc(var(--p, 0) * (var(--n) + 2) - var(--k)), 1); transition: opacity 160ms linear; }
+/* Curtain: opens from a smaller rounded shape to the full panel as --p grows. */
+.pp-curtain { border-radius: 28px; clip-path: inset(calc((1 - var(--p, 1)) * 10%) calc((1 - var(--p, 1)) * 6%) 0 round calc(44px - var(--p, 1) * 16px)); }
+.pp-curtain-body { opacity: clamp(0, calc(var(--p, 1) * 1.6 - 0.5), 1); transform: translateY(calc((1 - var(--p, 1)) * 44px)); }
+/* The thin line beside the steps fills as you read down. */
+.pp-rail { transform: scaleY(var(--p, 0)); transform-origin: top; }
+/* The sticky picture: the step you're reading opens up from below, the one
+   before slides away upwards. Its parts then come in one by one. */
+.pp-shot { transition: opacity 450ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), clip-path 700ms cubic-bezier(0.2, 0.7, 0.2, 1); clip-path: inset(-40px round 40px); }
+.pp-shot[data-state="next"] { opacity: 0; transform: translateY(48px) scale(0.97); clip-path: inset(45% -40px -40px round 40px); pointer-events: none; }
+.pp-shot[data-state="past"] { opacity: 0; transform: translateY(-36px) scale(0.97); clip-path: inset(-40px -40px 45% round 40px); pointer-events: none; }
+.pp-st > * { transition: opacity 400ms ease, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 90ms + 220ms); }
+.pp-shot:not([data-state="on"]) .pp-st > * { opacity: 0; transform: translateY(12px); transition-delay: 0ms; }
+.pp-bar { transform-origin: left; transition: transform 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms; }
+.pp-shot:not([data-state="on"]) .pp-bar { transform: scaleX(0.04); transition-delay: 0ms; }
+@keyframes pp-count { from { opacity: 0; transform: translateY(60%); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.pp-count { display: inline-block; animation: pp-count 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Cards that open from the bottom edge up, like a picture being revealed. */
+@keyframes pp-unveil { from { clip-path: inset(100% -40px -40px round 40px); transform: translateY(24px); } to { clip-path: inset(-40px round 40px); transform: none; } }
+.pp-unveil { animation: pp-unveil 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
+/* In-app transitions, a different kind for each place:
+   - side menu: a short marker slides along the line to the open item */
+.pp-nav-mark { display: none; }
+@media (min-width: 1024px) {
+  .pp-nav-mark { display: block; position: absolute; left: -1px; top: 0; width: 2px; height: 2.25rem; background: var(--foreground); border-radius: 2px; transform: translateY(calc(var(--at, 0) * 2.25rem)); transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+/* - Clients list: rows wipe in from the left, one after another */
+@keyframes pp-wipe { from { clip-path: inset(0 100% 0 0); transform: translateX(-14px); } to { clip-path: inset(-10px); transform: none; } }
+.pp-wipe-list > li { animation: pp-wipe 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 8) * 30ms); }
+/* - the open business or listing: swaps in from a soft blur. It ends on
+     "none" so pop-up sheets inside it still pin to the screen. */
+@keyframes pp-swap { from { opacity: 0.3; filter: blur(3px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
+.pp-swap { animation: pp-swap 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Phones: fade only. A blur or move on the open listing would hold its
+   pinned Apply bar in the page until the animation ends, then jump it. */
+@media (max-width: 1023px) { .pp-swap { animation-name: pp-fade-in; } }
+/* - measured numbers: the yellow highlighter is drawn across, like a pen */
+.pp-mark { background-repeat: no-repeat; background-size: 100% 100%; }
+@keyframes pp-mark-draw { from { background-size: 0% 100%; color: var(--foreground); } to { background-size: 100% 100%; } }
+.pp-draw-marks .pp-mark { animation: pp-mark-draw 450ms cubic-bezier(0.6, 0, 0.2, 1) 180ms both; }
+/* - Opportunities list: each row rises out of a mask */
+@keyframes pp-mask-rise { from { clip-path: inset(100% -10px -10px -10px); transform: translateY(22px); } to { clip-path: inset(-10px); transform: none; } }
+.pp-mask-rise { animation: pp-mask-rise 340ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 8) * 30ms); }
+/* - My applications: cards are dealt in, tipping forward into place */
+@keyframes pp-deal { from { opacity: 0; transform: perspective(900px) rotateX(-18deg) translateY(18px); } to { opacity: 1; transform: none; } }
+.pp-deal { transform-origin: 50% 0; animation: pp-deal 340ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 8) * 35ms); }
+@media (prefers-reduced-motion: reduce) {
+  .pp-words .w { opacity: 1; animation: none !important; }
+  .pp-fill .w { opacity: 1; transition: none; }
+  .pp-curtain { clip-path: none; }
+  .pp-curtain-body { opacity: 1; transform: none; }
+  .pp-rail { transform: none; }
+  .pp-shot, .pp-st > *, .pp-bar { transition: none; }
+  .pp-count, .pp-unveil { animation: none; }
+  .pp-nav-mark { transition: none; }
+  .pp-wipe-list > li, .pp-swap, .pp-draw-marks .pp-mark, .pp-mask-rise, .pp-deal { animation: none; }
+}
+/* A screen you've already opened in this visit shows straight away
+   (components/calm-visits.tsx sets data-calm). Switching listings or
+   businesses inside a screen still animates. */
+html[data-calm] main .settle, html[data-calm] main .pp-wipe-list > li, html[data-calm] main .pp-mask-rise,
+html[data-calm] main .pp-deal, html[data-calm] main .pp-unveil, html[data-calm] main .pp-count,
+html[data-calm] main .pp-draw-marks .pp-mark { animation: none; }
+html[data-calm] main .pp-words .w { opacity: 1; animation: none !important; }
+/* ---------- Pip (components/pip): the same Pip as Handoff, drawn in the page ink. Moods: idle, listening, thinking, talking, happy, wave, startled, look, wink, sleepy, hum ---------- */
+.pip-fig { position: relative; display: block; flex: none; color: var(--foreground); --lx: 0px; --ly: 0px; --vol: 0; }
+.pip-fig svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; overflow: visible; }
+.pip-shell, .pip-arm, .pip-bulb { fill: var(--foreground); }
+.pip-stalk { fill: none; stroke: var(--foreground); stroke-width: 3.2; stroke-linecap: round; }
+.pip-shadow { fill: var(--foreground); opacity: .13; transform-box: fill-box; transform-origin: center; animation: pip-shadow 3.4s ease-in-out infinite; }
+.pip-eye { fill: var(--background); transform-box: fill-box; transform-origin: center; animation: pip-blink 5.2s infinite; transition: transform 260ms cubic-bezier(.34, 1.4, .64, 1); }
+.pip-eye + .pip-eye { animation-delay: 30ms; }
+.pip-happy-eye { fill: none; stroke: var(--background); stroke-width: 3.4; stroke-linecap: round; opacity: 0; }
+.pip-cheek { fill: var(--background); opacity: .22; }
+.pip-smile { fill: none; stroke: var(--background); stroke-width: 3; stroke-linecap: round; transition: opacity 160ms; }
+.pip-mouth { fill: var(--background); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.pip-face { transform: translate(var(--lx), var(--ly)); transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
+.pip-body { transform-box: fill-box; transform-origin: 50% 100%; animation: pip-breathe 3.4s ease-in-out infinite; }
+.pip-arm { transform-box: fill-box; transform-origin: 50% 10%; transition: transform 300ms cubic-bezier(.34, 1.4, .64, 1); }
+.pip-arm.left { transform: rotate(24deg); }
+.pip-arm.right { transform: rotate(-24deg); }
+.pip-bulb { transform-box: fill-box; transform-origin: center; transition: filter 300ms; }
+.pip-stalk, .pip-bulb { animation: pip-sway 4.6s ease-in-out infinite; transform-box: view-box; transform-origin: 50px 22px; }
+.pip-dots circle { fill: var(--foreground); opacity: 0; }
+.pip-ring { position: absolute; inset: 14%; z-index: 0; border: 2px solid var(--foreground); border-radius: 50%; opacity: 0; pointer-events: none; }
+
+.pip-fig[data-mood="wave"] .pip-arm.right { animation: pip-wave 1.1s cubic-bezier(.2, .8, .2, 1) 2; }
+.pip-fig[data-mood="wave"] .pip-body { animation: pip-hop 700ms cubic-bezier(.34, 1.4, .64, 1) 1, pip-breathe 3.4s ease-in-out 700ms infinite; }
+.pip-fig[data-mood="listening"] .pip-eye { transform: scaleY(1.15); }
+.pip-fig[data-mood="listening"] .pip-ring { opacity: calc(.12 + var(--vol) * .5); transform: scale(calc(1.05 + var(--vol) * .5)); transition: transform 90ms linear, opacity 90ms linear; }
+.pip-fig[data-mood="listening"] .pip-ring.two { opacity: calc(.06 + var(--vol) * .3); transform: scale(calc(1.2 + var(--vol) * .8)); }
+.pip-fig[data-mood="listening"] .pip-bulb, .pip-fig[data-mood="talking"] .pip-bulb { filter: drop-shadow(0 0 5px var(--foreground)); }
+.pip-fig[data-mood="listening"] .pip-arm.left { transform: rotate(32deg); }
+.pip-fig[data-mood="listening"] .pip-arm.right { transform: rotate(-32deg); }
+.pip-fig[data-mood="thinking"] .pip-face { transform: translate(-2.5px, -3px); }
+.pip-fig[data-mood="thinking"] .pip-bulb { animation: pip-sway 4.6s ease-in-out infinite, pip-glow 900ms ease-in-out infinite; }
+.pip-fig[data-mood="thinking"] .pip-dots circle { animation: pip-dot 1.2s ease-in-out infinite; }
+.pip-fig[data-mood="thinking"] .pip-dots circle:nth-child(2) { animation-delay: 150ms; }
+.pip-fig[data-mood="thinking"] .pip-dots circle:nth-child(3) { animation-delay: 300ms; }
+.pip-fig[data-mood="thinking"] .pip-arm.right { transform: rotate(-120deg) translate(4px, 2px); }
+.pip-fig[data-mood="talking"] .pip-smile { opacity: 0; }
+.pip-fig[data-mood="talking"] .pip-mouth { opacity: 1; animation: pip-talk 260ms ease-in-out infinite alternate; }
+.pip-fig[data-mood="talking"][data-sync] .pip-mouth { animation: none; transform: scale(calc(.75 + var(--vol) * .45), calc(.3 + var(--vol) * 1.1)); transition: transform 70ms linear; }
+.pip-fig[data-mood="talking"] .pip-arm.left { animation: pip-gesture 1.4s ease-in-out infinite; }
+.pip-fig[data-mood="happy"] .pip-eye { opacity: 0; animation: none; }
+.pip-fig[data-mood="happy"] .pip-happy-eye { opacity: 1; }
+.pip-fig[data-mood="happy"] .pip-smile { transform: scale(1.35); transform-box: fill-box; transform-origin: center; }
+.pip-fig[data-mood="happy"] .pip-body { animation: pip-hop 650ms cubic-bezier(.34, 1.4, .64, 1) 2; }
+.pip-fig[data-mood="happy"] .pip-arm.left { transform: rotate(150deg); }
+.pip-fig[data-mood="happy"] .pip-arm.right { transform: rotate(-150deg); }
+
+@keyframes pip-breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(.985, 1.02); } }
+@keyframes pip-shadow { 0%, 100% { transform: scaleX(1); opacity: .13; } 50% { transform: scaleX(.86); opacity: .08; } }
+@keyframes pip-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes pip-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(6deg); } }
+@keyframes pip-wave { 0%, 100% { transform: rotate(-14deg); } 25% { transform: rotate(-150deg); } 50% { transform: rotate(-110deg); } 75% { transform: rotate(-150deg); } }
+@keyframes pip-hop { 0% { transform: translateY(0) scale(1.06, .92); } 45% { transform: translateY(-12px) scale(.96, 1.05); } 100% { transform: translateY(0) scale(1); } }
+@keyframes pip-glow { 50% { filter: drop-shadow(0 0 7px var(--foreground)); } }
+@keyframes pip-dot { 0%, 100% { opacity: .15; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-3px); } }
+@keyframes pip-talk { from { transform: scale(.8, .35); } to { transform: scale(1.05, 1.15); } }
+@keyframes pip-gesture { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(48deg); } }
+/* Pip's little moments: startled when the pointer comes close, and idle faces now and then. */
+.pip-fig[data-mood="startled"] .pip-body { animation: pip-jump 620ms cubic-bezier(.34, 1.4, .64, 1) 1; }
+.pip-fig[data-mood="startled"] .pip-eye { animation: none; transform: scale(1.3, 1.25); }
+.pip-fig[data-mood="startled"] .pip-smile { opacity: 0; }
+.pip-fig[data-mood="startled"] .pip-mouth { opacity: 1; transform: scale(.7, 1); }
+.pip-fig[data-mood="startled"] .pip-arm.left { transform: rotate(130deg); }
+.pip-fig[data-mood="startled"] .pip-arm.right { transform: rotate(-130deg); }
+.pip-fig[data-mood="startled"] .pip-bulb { filter: drop-shadow(0 0 6px var(--foreground)); }
+.pip-fig[data-mood="look"] .pip-face { animation: pip-look 2s ease-in-out 1; }
+.pip-fig[data-mood="wink"] .pip-eye:first-of-type { animation: pip-wink 900ms ease-in-out 1; }
+.pip-fig[data-mood="wink"] .pip-smile { transform: scale(1.25); transform-box: fill-box; transform-origin: center; }
+.pip-fig[data-mood="sleepy"] .pip-eye { animation: none; transform: scaleY(.28); transition: transform 600ms ease-in-out; }
+.pip-fig[data-mood="sleepy"] .pip-body { animation: pip-breathe 2.6s ease-in-out infinite; }
+.pip-fig[data-mood="sleepy"] .pip-bulb { opacity: .55; transition: opacity 600ms; }
+.pip-fig[data-mood="hum"] .pip-body { animation: pip-bob 500ms ease-in-out 4; }
+.pip-fig[data-mood="hum"] .pip-eye { opacity: 0; animation: none; }
+.pip-fig[data-mood="hum"] .pip-happy-eye { opacity: 1; }
+.pip-fig[data-mood="hum"] .pip-arm.left { animation: pip-gesture 500ms ease-in-out 4; }
+@keyframes pip-jump { 0% { transform: translateY(0) scale(1.1, .88); } 35% { transform: translateY(-16px) scale(.92, 1.1); } 70% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+@keyframes pip-look { 0%, 100% { transform: translate(0, 0); } 25%, 40% { transform: translate(-5px, -1px); } 60%, 80% { transform: translate(5px, -1px); } }
+@keyframes pip-wink { 0%, 100% { transform: scaleY(1); } 30%, 70% { transform: scaleY(.1); } }
+@keyframes pip-bob { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) translateY(-1px); } 75% { transform: rotate(5deg) translateY(-1px); } }
+
+@media (prefers-reduced-motion: reduce) { .pip-fig * { animation: none !important; } }
+
+/* Pip flying between parts of the screen during the tour (components/pip/tour-flyer.tsx). */
+.pip-fig[data-mood="fly"] .pip-arm.left { transform: rotate(160deg); }
+.pip-fig[data-mood="fly"] .pip-arm.right { transform: rotate(-160deg); }
+.pip-fig[data-mood="fly"] .pip-eye { animation: none; transform: scaleY(.3); }
+.pip-fig[data-mood="fly"] .pip-bulb { fill: var(--mark); filter: drop-shadow(0 0 6px var(--mark)); }
+.pip-fig[data-mood="fly"] .pip-shadow { opacity: 0; }
+.tour-ring { box-shadow: 0 0 0 5px rgb(255 216 74 / .22), 0 0 34px 6px rgb(255 216 74 / .45); animation: tour-glow 2.2s ease-in-out infinite; }
+@keyframes tour-glow { 50% { box-shadow: 0 0 0 8px rgb(255 216 74 / .14), 0 0 48px 12px rgb(255 216 74 / .55); } }
+.tour-card { animation: pip-panel-in 420ms cubic-bezier(.34, 1.4, .64, 1) 380ms both; }
+@media (prefers-reduced-motion: reduce) { .tour-ring, .tour-card { animation: none; } }
+@keyframes pip-panel-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+.pip-panel { transform-origin: bottom right; animation: pip-panel-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .pip-panel { animation: none !important; } }
+
+/* ---------- Pip's intro (components/pip/pip-intro.tsx) ----------
+   Black space, Pip flies in and crash-lands on the page (a bright curved
+   ground at the bottom), then the ground grows until the whole screen is the
+   white page. */
+.pip-fig[data-mood="dizzy"] .pip-eye { opacity: 0; animation: none; }
+.pip-fig[data-mood="dizzy"] .pip-happy-eye { opacity: 1; }
+.pip-fig[data-mood="dizzy"] .pip-body { animation: intro-wobble 480ms ease-in-out infinite; }
+.pip-fig[data-mood="sad"] .pip-smile { transform: scaleY(-1) translateY(3px); transform-box: fill-box; transform-origin: center; }
+.pip-fig[data-mood="sad"] .pip-arm.left { transform: rotate(4deg); }
+.pip-fig[data-mood="sad"] .pip-arm.right { transform: rotate(-4deg); }
+.pip-fig[data-mood="sad"] .pip-face { transform: translate(0, 2px); }
+@keyframes intro-wobble { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+
+/* Black from the very first paint on a first visit, so the page never flashes before Pip's intro (set by the start script in app/layout.tsx). */
+.intro { position: fixed; inset: 0; z-index: 200; overflow: clip; color: #fff; background: #000; font-family: var(--font-sans, Manrope), system-ui, sans-serif; --foreground: #fff; --background: #05070a; transition: color 900ms; }
+.intro-space { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 900ms; }
+.intro-ground { position: absolute; left: 50%; top: 100%; width: 260vmax; height: 260vmax; margin-left: -130vmax; border-radius: 50%; background: #fff; background-image: linear-gradient(#00000010 1px, transparent 1px), linear-gradient(90deg, #00000010 1px, transparent 1px); background-size: 28px 28px; box-shadow: 0 0 120px 30px #ffffff55, 0 0 0 2px #ffd84a; transform: translateY(0); transition: transform 900ms cubic-bezier(.2, .8, .2, 1), top 1100ms cubic-bezier(.65, 0, .35, 1), box-shadow 900ms; }
+/* The ground rises to meet Pip as it dives (one move, no pause). */
+.intro-s-crash .intro-ground { animation: intro-rise 700ms cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes intro-rise { from { transform: translateY(0); } to { transform: translateY(-44vh); } }
+.intro-s-crash .intro-ground, .intro-s-hello .intro-ground { transform: translateY(-44vh); }
+.intro-s-problem .intro-ground { transform: translateY(-12vh); }
+.intro-lit .intro-ground { top: -80vmax; transform: none; box-shadow: none; }
+.intro-lit { color: #101418; --foreground: #101418; --background: #fff; }
+.intro-lit .intro-space { opacity: 0; }
+.intro-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.intro-s-crash .intro-flash { animation: intro-flash 480ms ease-out 650ms; }
+@keyframes intro-flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+.intro-s-crash { animation: intro-shake 520ms cubic-bezier(.36, .07, .19, .97) 650ms; }
+@keyframes intro-shake { 10%, 90% { translate: -2px 1px; } 20%, 80% { translate: 6px -3px; } 30%, 50%, 70% { translate: -12px 4px; } 40%, 60% { translate: 12px -4px; } }
+
+.intro-logo { position: absolute; top: 18px; left: 22px; margin: 0; font-size: 20px; font-weight: 800; opacity: 0; transition: opacity 600ms 400ms; }
+.intro-logo span { box-shadow: inset 0 -.38em 0 #ffd84a; }
+.intro-lit .intro-logo { opacity: 1; }
+.intro-skip { position: absolute; top: 14px; right: 14px; z-index: 5; min-height: 44px; padding: 0 18px; color: inherit; background: #ffffff14; border: 1px solid #ffffff38; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); }
+.intro-lit .intro-skip { background: #fff; border-color: #0002; }
+
+.intro-pip { position: absolute; left: 50%; top: 44%; z-index: 3; width: 96px; height: 96px; margin: -48px 0 0 -48px; transition: transform 1000ms cubic-bezier(.34, 1.25, .64, 1); }
+/* Flying: Pip cruises in the middle, bobbing and tilting, a glow trail behind. */
+.intro-s-warp .intro-pip { animation: intro-in 3200ms cubic-bezier(.55, 0, .75, .4) both, intro-cruise 2.4s ease-in-out 3200ms infinite; }
+/* Pip starts as a tiny speck far away and grows as it flies closer. */
+@keyframes intro-in { 0% { transform: translate(22vw, -18vh) scale(.03) rotate(-20deg); opacity: 0; filter: blur(1px); } 12% { opacity: 1; } 55% { transform: translate(10vw, -9vh) scale(.18) rotate(-12deg); } 100% { transform: none; opacity: 1; filter: none; } }
+@keyframes intro-cruise { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 25% { transform: translate(14px, -12px) rotate(4deg); } 50% { transform: translate(0, 6px) rotate(8deg); } 75% { transform: translate(-14px, -8px) rotate(-2deg); } }
+.intro-s-warp .intro-pip::after, .intro-s-zoom .intro-pip::after { content: ""; position: absolute; left: 50%; top: 70%; width: 30px; height: 80px; margin-left: -15px; z-index: -1; background: radial-gradient(closest-side, #ffd84acc, #ff9a4a55 55%, transparent); filter: blur(6px); transform-origin: top; animation: intro-flame 160ms ease-in-out infinite alternate; }
+@keyframes intro-flame { from { transform: scaleY(.85) scaleX(.9); opacity: .8; } to { transform: scaleY(1.15) scaleX(1.05); opacity: 1; } }
+/* Zoom, zoom: quick dashes left and right through space, with a fading trail (ghosts follow the same path a moment later). */
+.intro-s-zoom .intro-pip { animation: intro-zoom 2400ms cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes intro-zoom {
+  0% { transform: none; }
+  20% { transform: translate(-24vw, -8vh) rotate(-22deg) scale(.9, 1.06); }
+  33% { transform: translate(-22vw, -6vh) rotate(-8deg); }
+  53% { transform: translate(22vw, 2vh) rotate(22deg) scale(.9, 1.06); }
+  66% { transform: translate(20vw, 0) rotate(8deg); }
+  86% { transform: translate(-4vw, -6vh) rotate(-10deg); }
+  100% { transform: translate(0, -4vh) rotate(0); }
+}
+.intro-ghost { z-index: 2; pointer-events: none; opacity: calc(.42 - var(--g) * .11); filter: blur(calc(var(--g) * 1px)); animation-delay: calc(var(--g) * 55ms) !important; }
+.intro-ghost::after { display: none; }
+/* Bumpy landing: hit, bounce up, hit again, skid to a stop (about 1.3 s). */
+.intro-s-crash .intro-pip { animation: intro-bumps 2000ms linear both; }
+@keyframes intro-bumps {
+  0% { transform: translate(0, -4vh) rotate(0); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  32% { transform: translate(0, 7vh) rotate(30deg) scale(.95, 1.08); }
+  40% { transform: translate(10px, 9vh) rotate(8deg) scale(1.3, .62); }
+  51% { transform: translate(40px, -6vh) rotate(-14deg) scale(.9, 1.12); }
+  59% { transform: translate(60px, 9vh) rotate(-4deg) scale(1.22, .72); }
+  67% { transform: translate(70px, 4vh) rotate(6deg) scale(.96, 1.05); }
+  74% { transform: translate(74px, 9vh) rotate(0) scale(1.08, .9); }
+  87% { transform: translate(40px, 9vh) rotate(-8deg); }
+  100% { transform: translate(0, 9vh) rotate(0); }
+}
+.intro-s-hello .intro-pip { transform: translateY(9vh); }
+.intro-planet { position: absolute; border-radius: 50%; opacity: 0; pointer-events: none; }
+.intro-planet.one { left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px; background: radial-gradient(circle at 32% 30%, #9ec5ff, #3156a8 45%, #0b1838 75%); box-shadow: inset -24px -18px 40px #0009, 0 0 60px #4d7bff33; }
+.intro-planet.two { left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px; background: radial-gradient(circle at 35% 30%, #ffe6a8, #d9932f 50%, #5a2c0a 80%); box-shadow: inset -16px -12px 26px #0009; }
+.intro-planet.two::after { content: ""; position: absolute; inset: 40% -45%; border: 6px solid #ffd84a88; border-radius: 50%; transform: rotate(-18deg); }
+.intro-s-warp .intro-planet.one { animation: intro-pass-left 2500ms cubic-bezier(.55, 0, 1, .45) 400ms both; }
+.intro-s-zoom .intro-planet.two { animation: intro-pass-right 1900ms cubic-bezier(.55, 0, 1, .45) 300ms both; }
+@keyframes intro-pass-left { 0% { opacity: 0; transform: translate(-4vw, -3vh) scale(.04); } 15% { opacity: 1; } 100% { opacity: 1; transform: translate(-75vw, -30vh) scale(2.6); } }
+@keyframes intro-pass-right { 0% { opacity: 0; transform: translate(5vw, 4vh) scale(.04); } 15% { opacity: 1; } 100% { opacity: 1; transform: translate(70vw, 35vh) scale(2.8); } }
+.intro-sound { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; color: #fff; background: #0b0d12cc; border: 1px solid #ffffff30; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); }
+.intro-sound-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffd84a; animation: intro-pulse 1.2s ease-in-out infinite; }
+@keyframes intro-pulse { 50% { transform: scale(1.8); opacity: .4; } }
+.intro-lit .intro-sound { color: #101418; background: #fff; border-color: #0002; }
+.intro-pip-side { transform: translate(min(-28vw, -200px), -4vh); }
+.intro-dust { position: absolute; left: 50%; top: 92%; }
+.intro-dust i { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #ffffffaa; opacity: 0; }
+.intro-s-crash .intro-dust i { animation: intro-dust 1000ms ease-out 700ms both; }
+@keyframes intro-dust { 0% { opacity: .9; transform: rotate(calc(var(--a) * -1)) translateX(0) scale(.4); } 100% { opacity: 0; transform: rotate(calc(var(--a) * -1)) translateX(var(--d)) scale(2.4); } }
+.intro-dizzy { position: absolute; left: 50%; top: -14px; width: 100px; height: 24px; margin-left: -50px; opacity: 0; }
+.intro-dizzy i { position: absolute; top: 0; left: 50%; color: #ffd84a; font-style: normal; font-size: 18px; animation: intro-orbit 1s linear infinite; }
+.intro-dizzy i:nth-child(2) { animation-delay: -.33s; }
+.intro-dizzy i:nth-child(3) { animation-delay: -.66s; }
+.intro-s-crash .intro-dizzy { opacity: 1; transition: opacity 300ms 1300ms; }
+@keyframes intro-orbit { 0% { transform: translateX(-44px) scale(.7); z-index: 0; } 50% { transform: translateX(44px) scale(1.15); } 100% { transform: translateX(-44px) scale(.7); } }
+
+.intro-gate { position: absolute; left: 50%; top: calc(44% + 96px); width: min(520px, 90vw); transform: translateX(-50%); text-align: center; animation: intro-word 600ms cubic-bezier(.2, .8, .2, 1) both; }
+.intro-gate-title { margin: 0; font-size: clamp(30px, 5vw, 48px); font-weight: 800; letter-spacing: -.03em; }
+.intro-gate-line { margin: 6px 0 18px; opacity: .72; }
+.intro-gate-actions, .intro-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.intro-btn { min-height: 48px; padding: 0 24px; color: #101418; background: #fff; border: 0; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 300ms cubic-bezier(.34, 1.4, .64, 1); }
+.intro-btn:hover { transform: translateY(-2px); }
+.intro-btn.ghost { color: inherit; background: transparent; border: 1px solid currentColor; opacity: .85; }
+.intro-lit .intro-btn { color: #fff; background: #101418; }
+.intro-lit .intro-btn.ghost { color: #101418; background: #fff; border-color: #e4e2dc; }
+.intro-cta { position: absolute; left: 50%; bottom: 8vh; z-index: 4; transform: translateX(-50%); animation: intro-word 500ms cubic-bezier(.2, .8, .2, 1) both; }
+
+.intro-caption { position: absolute; left: 50%; top: calc(44% - 150px); z-index: 4; width: min(600px, 90vw); margin: 0; transform: translateX(-50%); text-align: center; font-size: clamp(22px, 3.4vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; animation: intro-word 500ms cubic-bezier(.2, .8, .2, 1) both; }
+.intro-caption span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(10px) scale(.9); animation: intro-pop-word 420ms cubic-bezier(.34, 1.5, .64, 1) forwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes intro-pop-word { to { opacity: 1; transform: none; } }
+.intro-caption-side { left: calc(50% - max(28vw, 200px)); top: calc(44% + 70px); width: min(320px, 40vw); font-size: clamp(18px, 2.2vw, 24px); }
+@keyframes intro-word { from { opacity: 0; filter: blur(8px); translate: 0 12px; } to { opacity: 1; filter: none; translate: 0 0; } }
+
+.intro-cards { position: absolute; left: 50%; top: 50%; z-index: 3; width: min(360px, 80vw); margin-left: min(4vw, 30px); transform: translateY(-58%); display: grid; gap: 12px; }
+.intro-card { display: grid; gap: 2px; padding: 14px 16px; color: #fff; background: #ffffff10; border: 1px solid #ffffff26; border-radius: 18px; backdrop-filter: blur(10px); rotate: calc((var(--i) - 1) * 2deg); animation: intro-drop 700ms cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(200ms + var(--i) * 280ms); }
+.intro-card b { font-size: 15px; }
+.intro-card > span:last-child { font-size: 13px; opacity: .7; }
+.intro-tag { justify-self: start; order: -1; margin-bottom: 4px; padding: 2px 9px; font-size: 12px; font-weight: 700; color: #ff9a8a; background: #c2412d33; border-radius: 999px; }
+.intro-lit .intro-card { color: #101418; background: #fff; border-color: #e4e2dc; box-shadow: 0 16px 40px -22px #0006; animation-delay: calc(500ms + var(--i) * 280ms); }
+.intro-lit .intro-tag { color: #101418; background: #ffd84a; }
+@keyframes intro-drop { from { opacity: 0; transform: translateY(-60px) scale(.9); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .intro-pip-side { transform: translate(0, -27vh) scale(.8); }
+  .intro-caption-side { left: 50%; top: calc(44% - 150px); width: 88vw; }
+  .intro-cards { left: 50%; margin-left: 0; transform: translate(-50%, -20%); }
+}
+@media (prefers-reduced-motion: reduce) { .intro *, .intro { animation: none !important; transition: none !important; } }
+/* The big top-bar menus (Opportunities, Clients): the panel drops down,
+   then its words rise in one after another (--i sets the order). */
+@keyframes pp-menu-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes pp-menu-item { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.pp-menu-drop { animation: pp-menu-drop 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pp-menu-item { animation: pp-menu-item 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
+.pp-fade-in { animation: pp-fade-in 200ms ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-menu-drop, .pp-menu-item, .pp-fade-in { animation: none; }
+}
+
+/* ---------- Welcome page scroll transitions (components/landing/landing-fx.tsx) ---------- */
+/* The top section stays and sinks back; the page slides up over it. */
+.lx-hero { position: sticky; top: 3.5rem; z-index: 0; transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0) * .06)); filter: brightness(calc(1 - var(--p, 0) * .35)); }
+.lx-sheet { position: relative; z-index: 10; background: var(--background); border-radius: 36px 36px 0 0; box-shadow: 0 -30px 60px -30px rgb(0 0 0 / .28); }
+/* Words rise from behind a line. */
+.lx-mask-w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
+.lx-mask-w > span { display: inline-block; transform: translateY(110%); }
+.lx-mask[data-seen="true"] .lx-mask-w > span { transform: none; transition: transform 900ms cubic-bezier(.2, .8, .1, 1); transition-delay: calc(var(--i) * 60ms); }
+/* Uncovered from the bottom up. */
+.lx-wipe { clip-path: inset(100% 0 0 0 round 24px); transform: translateY(40px); }
+.lx-wipe[data-seen="true"] { clip-path: inset(0 0 0 0 round 24px); transform: none; transition: clip-path 1000ms cubic-bezier(.7, 0, .2, 1), transform 1000ms cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0ms); }
+/* One huge line of words sliding sideways. */
+.lx-line { overflow: clip; padding: clamp(24px, 4vw, 56px) 0; border-block: 1px solid var(--border); }
+.lx-line-row { display: flex; gap: .5em; width: max-content; font-size: clamp(56px, 10vw, 150px); font-weight: 800; letter-spacing: -.04em; line-height: 1; white-space: nowrap; transform: translate3d(calc(var(--p, 0) * -40%), 0, 0); will-change: transform; -webkit-font-smoothing: antialiased; }
+.lx-line.rev .lx-line-row { transform: translate3d(calc(-40% + var(--p, 0) * 40%), 0, 0); }
+.lx-line-row span { display: inline-flex; align-items: center; gap: .5em; }
+/* Outlined words: a thick stroke drawn under a page-coloured fill gives a clean, even line (a thin stroke on see-through text looked jagged where letters overlap). */
+.lx-line-row span:nth-child(even) { color: var(--background); -webkit-text-stroke: 3px var(--foreground); paint-order: stroke fill; }
+.lx-line-row i { font-style: normal; font-size: .45em; color: var(--on-mark); background: var(--mark); border-radius: 999px; padding: .1em .35em; -webkit-text-stroke: 0; }
+/* Questions as numbered rows whose top line draws in. */
+.lx-rows details { position: relative; border-top: 1px solid transparent; }
+.lx-rows details::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--foreground); transform: scaleX(0); transform-origin: left; }
+.lx-rows[data-seen="true"] details::before { transform: scaleX(1); transition: transform 900ms cubic-bezier(.7, 0, .2, 1); }
+.lx-rows[data-seen="true"] details:nth-child(2)::before { transition-delay: 90ms; }
+.lx-rows[data-seen="true"] details:nth-child(3)::before { transition-delay: 180ms; }
+.lx-rows[data-seen="true"] details:nth-child(4)::before { transition-delay: 270ms; }
+.lx-rows[data-seen="true"] details:nth-child(5)::before { transition-delay: 360ms; }
+@media (prefers-reduced-motion: reduce) {
+  .lx-hero { transform: none; filter: none; }
+  .lx-mask-w > span, .lx-wipe { transform: none; clip-path: none; }
+  .lx-line-row { transform: none; }
+}
+
+/* ---------- Pip's story on the welcome page (components/landing/pip-story.tsx) ---------- */
+.ps { position: relative; background: var(--background); color: var(--foreground); transition: background-color 700ms ease, color 700ms ease; }
+.ps-dark { --background: #0b0d12; --foreground: #f4f2ec; --card: #161a22; --muted: #1d222b; --muted-foreground: #a3a8b3; --border: #ffffff1f; background: #0b0d12; color: #f4f2ec; }
+.ps-grid { display: grid; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+@media (min-width: 900px) { .ps-grid { grid-template-columns: 360px 1fr; gap: 64px; padding: 0 32px; } }
+.ps-pip { display: none; }
+@media (min-width: 900px) {
+  .ps-pip { display: block; }
+  .ps-pip-inner { position: sticky; top: calc(50vh - 150px); padding: 8px 0; }
+}
+.ps-say { margin: 18px 0 0; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; min-height: 4.8em; }
+.ps-say span { display: inline-block; white-space: pre; opacity: 0; filter: blur(6px); transform: translateY(8px); animation: ps-word 600ms cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(200ms + var(--i) * 90ms); }
+@keyframes ps-word { to { opacity: 1; filter: none; transform: none; } }
+.ps-meta { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ps-dots { display: flex; gap: 4px; margin-top: 18px; }
+.ps-dots i { width: 14px; height: 4px; border-radius: 4px; background: var(--border); transition: background 400ms, width 400ms; }
+.ps-dots i.on { width: 22px; background: var(--foreground); }
+.ps-part { min-height: 125vh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; }
+.ps-kicker { display: none; }
+.ps-line-mobile { margin: 0 0 18px; font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+@media (min-width: 900px) { .ps-line-mobile { display: none; } }
+/* Everything waits a little faded until its part is on. */
+.ps-part > :not(.ps-line-mobile) { transition: opacity 700ms, transform 700ms cubic-bezier(.2, .8, .2, 1); }
+.ps-part:not([data-on]):not([data-past]) > :not(.ps-line-mobile) { opacity: .25; transform: translateY(30px); }
+.ps-part[data-past] > :not(.ps-line-mobile) { opacity: .35; }
+/* 0: comes into focus, two-tone heading */
+.ps-big { margin: 0; font-size: clamp(34px, 5vw, 60px); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; }
+.ps-big span { color: var(--muted-foreground); }
+.ps-focus { filter: blur(10px); transition: filter 1400ms ease 300ms, opacity 900ms, transform 900ms; }
+.ps-part[data-on] .ps-focus, .ps-part[data-past] .ps-focus { filter: none; }
+/* 1: cards drop in, then turn into "No reply" */
+.ps-count { margin: 0; font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -.03em; }
+.ps-drop li { opacity: 0; transform: translateY(-40px) rotate(-3deg); }
+.ps-part[data-on] .ps-drop li, .ps-part[data-past] .ps-drop li { opacity: 1; transform: none; transition: opacity 500ms, transform 700ms cubic-bezier(.34, 1.4, .64, 1); transition-delay: calc(var(--i) * 120ms); }
+.ps-noreply { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #ffffff14; color: #ffffff80; transition: background 400ms, color 400ms; }
+.ps-part[data-on] .ps-noreply { background: #e6261f33; color: #ff8f86; transition-delay: calc(900ms + var(--i) * 150ms); }
+/* 2: resume skill bars fill in rank order */
+.ps-bar { display: block; height: 8px; margin-top: 6px; border-radius: 8px; background: var(--muted); overflow: hidden; }
+.ps-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--foreground); transition: width 900ms cubic-bezier(.2, .8, .2, 1); transition-delay: calc(500ms + var(--i) * 200ms); }
+.ps-part[data-on] .ps-bar i, .ps-part[data-past] .ps-bar i { width: var(--v); }
+/* 4: cards dealt into columns */
+.ps-deal [style*="--i"] { opacity: 0; transform: perspective(900px) rotateX(-25deg) translateY(24px); transform-origin: 50% 0; }
+.ps-part[data-on] .ps-deal [style*="--i"], .ps-part[data-past] .ps-deal [style*="--i"] { opacity: 1; transform: none; transition: opacity 500ms, transform 700ms cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * 140ms); }
+/* 6: teammates pop in, verdicts appear one by one */
+.ps-team span { transform: scale(0); }
+.ps-part[data-on] .ps-team span, .ps-part[data-past] .ps-team span { transform: none; transition: transform 500ms cubic-bezier(.34, 1.6, .64, 1); transition-delay: calc(var(--i) * 160ms); }
+.ps-verdicts li span { opacity: 0; transform: scale(.6); }
+.ps-part[data-on] .ps-verdicts li span, .ps-part[data-past] .ps-verdicts li span { opacity: 1; transform: none; transition: opacity 300ms, transform 400ms cubic-bezier(.34, 1.6, .64, 1); transition-delay: calc(700ms + var(--i) * 400ms); }
+/* Pip hops a little each time the part changes. */
+.ps-hop { width: fit-content; animation: ps-hop 600ms cubic-bezier(.34, 1.5, .64, 1); }
+@keyframes ps-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-14px) scale(.94, 1.08); } 60% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
+.ps-mini-pip { display: inline-block; vertical-align: middle; margin-right: 8px; }
+/* 3: steps light up along a line */
+.ps-route { position: relative; display: grid; gap: 22px; margin: 0; padding: 0 0 0 4px; list-style: none; }
+.ps-route::before { content: ""; position: absolute; left: 13px; top: 10px; bottom: 10px; width: 2px; background: var(--border); }
+.ps-route li { position: relative; display: flex; gap: 16px; align-items: flex-start; opacity: .3; transition: opacity 500ms; transition-delay: calc(400ms + var(--i) * 600ms); }
+.ps-route-dot { position: relative; z-index: 1; width: 20px; height: 20px; margin-top: 2px; flex: none; border-radius: 50%; background: var(--background); border: 2px solid var(--border); transition: background 400ms, border-color 400ms; transition-delay: inherit; }
+.ps-part[data-on] .ps-route li, .ps-part[data-past] .ps-route li { opacity: 1; }
+.ps-part[data-on] .ps-route-dot, .ps-part[data-past] .ps-route-dot { background: var(--foreground); border-color: var(--foreground); }
+/* 4: numbers count up */
+.ps-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; }
+.ps-stat { margin: 0; font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.ps-stat-label { margin: 8px 0 0; font-size: 14px; color: var(--muted-foreground); border-top: 1px solid var(--border); padding-top: 8px; }
+/* 5: words fill in as you read */
+.ps-mail { padding: 24px; border-radius: 24px; background: var(--card); box-shadow: 0 30px 60px -36px #0005; }
+.ps-fill span { color: var(--muted-foreground); opacity: .35; transition: opacity 300ms, color 300ms; }
+.ps-part[data-on] .ps-fill span, .ps-part[data-past] .ps-fill span { color: var(--foreground); opacity: 1; transition-delay: calc(var(--i) * 45ms); }
+.ps-part[data-on] .ps-approve { animation: ps-pulse 1.6s ease-in-out 2.4s infinite; }
+@keyframes ps-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 216 74 / .45); } }
+/* 6: cards slide in from the side, fit rings fill */
+.ps-rail { display: grid; gap: 12px; }
+.ps-rail > div { opacity: 0; transform: translateX(80px); }
+.ps-part[data-on] .ps-rail > div, .ps-part[data-past] .ps-rail > div { opacity: 1; transform: none; transition: opacity 500ms, transform 800ms cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * 140ms); }
+.ps-ring { --deg: 0deg; position: relative; display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: conic-gradient(#00a05a var(--deg), var(--muted) 0); transition: --deg 1200ms; }
+.ps-ring::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--card); }
+.ps-ring b { position: relative; z-index: 1; font-size: 13px; }
+.ps-part[data-on] .ps-ring, .ps-part[data-past] .ps-ring { --deg: calc(var(--fit) * 3.6deg); }
+@property --deg { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* 7: a checklist ticks itself off */
+.ps-tick { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid var(--border); color: transparent; transition: background 300ms, color 300ms, border-color 300ms; }
+.ps-part[data-on] .ps-tick, .ps-part[data-past] .ps-tick { background: #00a05a; border-color: #00a05a; color: #fff; transition-delay: calc(400ms + var(--i) * 450ms); }
+@media (prefers-reduced-motion: reduce) {
+  .ps-say span, .ps-drop li, .ps-rail > div, .ps-hop, .ps-deal [style*="--i"], .ps-team span, .ps-verdicts li span { animation: none; opacity: 1; filter: none; transform: none; }
+  .ps-part > *, .ps-focus { transition: none; filter: none; }
+}
+
+/* ---------- Welcome page top: the promo video fills the first screen (components/landing/pip-hero.tsx) ---------- */
+/* The video's first frame sits behind it (promo-poster.webp), so a slow
+   phone shows the opening scene at once instead of an empty dark box. */
+.ph { position: relative; height: calc(100svh - 3.5rem); min-height: 420px; background: #07080b url(/pip/promo-poster.webp) center / cover no-repeat; overflow: hidden; }
+.ph-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: ph-in 1800ms ease 200ms forwards; }
+@keyframes ph-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.ph-cue { position: absolute; left: 50%; bottom: 22px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: rgb(16 20 24 / .55); color: #fff; font-size: 13px; font-weight: 600; backdrop-filter: blur(10px); transform: translateX(-50%); opacity: 0; animation: ph-cue-in 800ms ease 2.6s forwards; }
+@keyframes ph-cue-in { to { opacity: 1; } }
+.ph-sound { left: 22px; transform: none; cursor: pointer; border: 0; }
+.ph-sound:hover { background: rgb(16 20 24 / .75); }
+/* Phones (portrait): the tall version of the video fills the screen, with
+   Sound on the left and "Scroll for Pip's story" on the right, so the two
+   never overlap. */
+@media (max-aspect-ratio: 4/5) {
+  .ph { height: calc(100svh - 3.5rem - env(safe-area-inset-top)); background-image: url(/pip/promo-tall-poster.webp); }
+  .ph-cue { left: auto; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; }
+  .ph-sound { left: 16px; right: auto; }
+}
+/* Squarish screens (tablets, small windows): the whole wide video at full
+   width (nothing cropped), with the buttons in a row under it, not on top. */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 4/3) {
+  .ph { height: auto; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 18px 0 22px; background-image: none; }
+  .ph-video { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; object-fit: contain; flex: 0 0 100%; }
+  .ph-cue, .ph-sound { position: static; left: auto; bottom: auto; transform: none; margin-top: 6px; }
+}
+/* Pip's story on phones: shorter parts (no empty screens between them) and
+   smaller words, so each part fits one screen. */
+@media (max-width: 899px) {
+  /* Same effect as on a laptop: Pip stays put (a bar pinned under the top
+     menu) and says each line word by word, hopping with every new part,
+     while the pictures come into focus underneath, one per screen. */
+  .ps-pip { display: block; position: sticky; top: calc(3.5rem + env(safe-area-inset-top)); z-index: 5; margin: 0 -20px; padding: 12px 20px 10px; background: var(--background); border-bottom: 1px solid var(--border); transition: background 400ms; }
+  .ps-pip-inner { position: static; display: grid; grid-template-columns: 46px 1fr; column-gap: 10px; align-items: start; padding: 0; }
+  .ps-pip-inner .ps-hop { height: 46px; scale: .55; transform-origin: 0 0; }
+  .ps-pip-inner .ps-say { margin: 2px 0 0; font-size: 17px; line-height: 1.3; min-height: 3.9em; }
+  .ps-pip-inner .ps-dots { grid-column: 1 / -1; margin-top: 6px; }
+  .ps-line-mobile { display: none; }
+  /* The stack: every part pins right under Pip's bar and fills the rest of
+     the screen; the next one slides up over it with a rounded top and a
+     shadow, and the one underneath sinks back as it gets covered (--k). */
+  .ps-part { position: sticky; top: calc(3.5rem + env(safe-area-inset-top) + var(--ps-bar, 101px)); height: calc(100svh - 3.5rem - env(safe-area-inset-top) - var(--ps-bar, 101px)); min-height: 0; margin: 0 -20px; padding: 20px; overflow: hidden; background: var(--background); border-radius: 28px 28px 0 0; box-shadow: 0 -22px 40px -26px rgb(0 0 0 / .45); transition: background-color 700ms ease; }
+  .ps-part:first-child { border-radius: 0; box-shadow: none; }
+  /* Readable cards: a label on top, the picture centred in the space left,
+     and bigger words inside the pictures than on a laptop. */
+  .ps-part { justify-content: flex-start; }
+  .ps-part > :last-child { margin-block: auto; }
+  .ps-kicker { display: block; margin: 4px 0 14px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }
+  .ps-part .text-sm { font-size: 15px; line-height: 1.4; }
+  .ps-part .text-xs { font-size: 13px; }
+  .ps-part .truncate { overflow: visible; white-space: normal; text-overflow: clip; }
+  .ps-noreply { font-size: 13px; white-space: nowrap; flex: none; }
+  .ps-count { font-size: 30px; }
+  .ps-big { font-size: 34px; }
+  /* Short or narrow screens: a card that wouldn't fit gets data-tight. */
+  .ps-part[data-tight] .ps-kicker { margin: 0 0 8px; }
+  .ps-part[data-tight] .text-sm { font-size: 14px; }
+  .ps-part[data-tight] .truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ps-part[data-tight] .ps-drop li:nth-child(n + 4), .ps-part[data-tight] .ps-bars li:nth-child(n + 4) { display: none; }
+  .ps-part[data-tight] .ps-big { font-size: 30px; }
+  .ps-part > :not(.ps-line-mobile), .ps-part:not([data-on]):not([data-past]) > :not(.ps-line-mobile), .ps-part[data-past] > :not(.ps-line-mobile) { transition: none; transform-origin: 50% 30%; transform: translateY(calc(var(--k, 0) * -28px)) scale(calc(1 - var(--k, 0) * .1)); opacity: calc(1 - var(--k, 0) * .75); }
+  .ps-stat { font-size: 30px; }
+  .ps-stats { gap: 18px 12px; }
+  .lx-line { padding: 20px 0; }
+  .lx-line-row { font-size: 34px; }
+  .lx-line-row span:nth-child(even) { -webkit-text-stroke-width: 1.5px; }
+}
+@media (max-width: 379px) {
+  .ps-pip-inner .ps-say { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-video, .ph-cue { animation: none; opacity: 1; } }
+
+/* ---------- Pip's welcome after setup (components/pip/pip-welcome.tsx) ---------- */
+/* Opening the tour (?tour=ask or ?tour=pip) is black from the very first
+   frame: app/layout.tsx's start script adds that cover itself. */
+/* Moving the tour to another screen: the page softly fades and blurs out,
+   then the next one fades in once its part is found (tour-flyer.tsx). */
+html[data-tour-swap] main { opacity: 0; filter: blur(6px); transition: opacity 260ms ease, filter 260ms ease; }
+main { transition: opacity 420ms ease, filter 420ms ease; }
+.tour-ring { transition: opacity 300ms ease; }
+html[data-tour-swap] .tour-ring { opacity: 0; }
+/* Tour start: a black screen with only Pip (like the Google "You're in" curtain).
+   Always black, in light and dark, so Pip and the words are drawn light. */
+.pw { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: #0b0c0e; color: #f3f2ee;
+  --foreground: #f3f2ee; --background: #0b0c0e; --card: #0b0c0e; --primary: #f3f2ee; --primary-foreground: #0b0c0e; --border: #ffffff2e; --muted-foreground: #a3a3a3;
+  transition: opacity 1000ms cubic-bezier(.4, 0, .2, 1), filter 1000ms cubic-bezier(.4, 0, .2, 1), backdrop-filter 1000ms; }
+/* "Show me around": the black melts away and blurs out into the app. */
+.pw.out { opacity: 0; filter: blur(14px); pointer-events: none; }
+.pw-card { display: flex; flex-direction: column; align-items: center; width: min(460px, 100%); text-align: center; }
+.pw-pip { animation: pw-drop 900ms cubic-bezier(.34, 1.5, .64, 1) 200ms both, ph-float 3.6s ease-in-out 1.2s infinite; }
+.pw-say { margin: 22px 0 0; font-size: 24px; font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
+.pw-say.pw-small { margin-top: 12px; font-size: 17px; font-weight: 600; line-height: 1.45; color: #a3a3a3; letter-spacing: -.01em; }
+.pw-say span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(8px); filter: blur(4px); animation: pw-word 600ms cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(700ms + var(--i) * 110ms); }
+.pw-say.pw-small span { animation-delay: calc(150ms + var(--i) * 60ms); }
+.pw-say + .pw-say:not(.pw-small) { margin-top: 18px; }
+.pw-say ~ .pw-say:not(.pw-small) span { animation-delay: calc(150ms + var(--i) * 110ms); }
+@keyframes pw-word { to { opacity: 1; transform: none; filter: none; } }
+/* The loading bar under Pip's hello: it fills as things load, then fades
+   out as the question fades in on the same spot. */
+.pw-ask { position: relative; }
+.pw-load { position: absolute; left: 50%; top: 50%; width: 168px; height: 3px; margin: 0 0 0 -84px; border-radius: 99px; background: #ffffff1f; overflow: hidden;
+  opacity: 0; animation: pw-load-in 500ms ease 900ms forwards; transition: opacity 400ms ease, transform 400ms ease; }
+.pw-load i { position: absolute; inset: 0; border-radius: inherit; background: #f3f2ee; transform-origin: left; transition: transform 700ms cubic-bezier(.3, .7, .2, 1); }
+.pw-load.done { animation: none; opacity: 0; transform: scaleX(.6); }
+@keyframes pw-load-in { to { opacity: 1; } }
+.pw-actions { display: flex; gap: 10px; margin-top: 28px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 600ms 700ms, transform 600ms 700ms; }
+.pw-actions.on { opacity: 1; transform: none; pointer-events: auto; }
+@keyframes pw-fade { from { opacity: 0; } }
+@keyframes pw-pop { from { opacity: 0; transform: translateY(30px) scale(.9); } }
+@keyframes pw-drop { from { opacity: 0; transform: translateY(-60px) scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .pw, .pw-card, .pw-pip, .pw-say span { animation: none; opacity: 1; transform: none; } .pw-load { animation: none; opacity: 1; } .pw-load.done { opacity: 0; } }
+/* Tour card words pop in one by one, after Pip arrives. */
+.tour-say span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(6px); animation: intro-pop-word 360ms cubic-bezier(.34, 1.5, .64, 1) forwards; animation-delay: calc(500ms + var(--i) * 45ms); }
+@media (prefers-reduced-motion: reduce) { .tour-say span { animation: none; opacity: 1; transform: none; } }
+@keyframes ph-float { 50% { transform: translateY(-14px) rotate(-3deg); } }
+
+/* Tour start: the screen is black from the first frame until Pip's hello is
+   up (pip-welcome.tsx clears it). The start script in app/layout.tsx sets it
+   on full page loads; lib/tour-cover.ts sets it before in-app moves. */
+html[data-tour-black] { background: #0b0c0e; }
+html[data-tour-black] body::after { content: ""; position: fixed; inset: 0; z-index: 59; background: #0b0c0e; transition: opacity 700ms ease; }
+html[data-tour-black="fade"] body::after { opacity: 0; }
+html[data-tour-black] header, html[data-tour-black] nav { visibility: hidden; }
+html[data-tour-black]::view-transition { display: none; }
+
+/* The tour's example screens (tour-demo.tsx): each screen softly rises in;
+   at the end they fade away to show the real screen underneath. */
+.tour-demo { transition: opacity 550ms ease, filter 550ms ease; }
+.tour-demo.out { opacity: 0; filter: blur(8px); pointer-events: none; }
+.tour-demo-screen { animation: tour-screen-in 450ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tour-screen-in { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .tour-demo-screen { animation: none; } }
+.tour-shot { transition: opacity 450ms ease, transform 700ms cubic-bezier(.3, .7, .2, 1); }
+.tour-screen-name { animation: tour-name 1600ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tour-name { 0% { opacity: 0; transform: translateY(10px) scale(.96); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+/* Pip's hello softly fades in (over black, or over the setup screen). */
+.pw { animation: pw-fade 450ms ease backwards; }
+
+/* Pip has something new: a small tilt every few seconds and a soft ring on the red dot, until tapped. */
+.pip-nudge { animation: pip-nudge 4.5s cubic-bezier(.45, 0, .2, 1) 0.6s infinite; }
+@keyframes pip-nudge {
+  0%, 78%, 100% { transform: none; }
+  82% { transform: rotate(-7deg) translateY(-2px); }
+  87% { transform: rotate(6deg) translateY(-2px); }
+  92% { transform: rotate(-3deg); }
+  96% { transform: rotate(1deg); }
+}
+.pip-dot-ping { animation: pip-dot-ping 2.2s ease-out infinite; }
+@keyframes pip-dot-ping { 0% { box-shadow: 0 0 0 0 rgb(239 68 68 / 0.5); } 70%, 100% { box-shadow: 0 0 0 8px rgb(239 68 68 / 0); } }
+@media (prefers-reduced-motion: reduce) { .pip-nudge, .pip-dot-ping { animation: none; } }
+
+/* Find businesses progress bar (8 Dec): a soft light sweeps along the filled
+   part so it reads as working even between updates. */
+.run-bar { background-image: linear-gradient(90deg, transparent 0%, color-mix(in oklab, var(--background) 35%, transparent) 50%, transparent 100%); background-size: 200% 100%; background-repeat: no-repeat; animation: run-sweep 1.6s linear infinite; }
+@keyframes run-sweep { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .run-bar { animation: none; background-image: none; } }
+
+/* Opportunities search running (8 Dec): the old list dims and shimmers until the new one arrives. */
+html[data-opp-searching] [data-tour="opp-list"] { opacity: 0.45; pointer-events: none; animation: opp-wait 1.4s ease-in-out infinite; transition: opacity 0.3s; }
+@keyframes opp-wait { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { html[data-opp-searching] [data-tour="opp-list"] { animation: none; } }
