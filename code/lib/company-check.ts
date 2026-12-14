@@ -85,6 +85,9 @@ export async function checkCompany(org: string, role: string, opts: CheckOptions
     `Find the company's own website and say in one plain sentence what the company does, when it was founded, roughly how many people work there and where it is based. ` +
     `Set verdict to "real" if its website and outside sources (news, LinkedIn, Glassdoor, MCA records) show it is a genuine company, "unclear" if you can't find enough, or "warning" if anyone reports it as a scam, asks students for fees or deposits, or doesn't pay. ` +
     `List short warnings (only ones a source actually reports) and short good signs. Don't guess.`;
+  // [Olostep] Answers API (POST /v1/answers, json_format). Olostep searches
+  // and browses the live web to answer "is this company real?" with sources,
+  // before a student applies. Shared by all students for 30 days.
   const res = await fetch("https://api.olostep.com/v1/answers", {
     method: "POST",
     headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json" },

@@ -64,6 +64,8 @@ async function olostepJson(url: string): Promise<unknown | null> {
   if (saved?.ok) return saved.data.json;
   if (!olostepLive() || !process.env.OLOSTEP_API_KEY) return null;
   try {
+    // [Olostep] Scrapes API (html). Fetches a hackathon's full rules from
+    // Unstop so Brief2Proof can turn them into a team checklist with quotes.
     const res = await fetch("https://api.olostep.com/v1/scrapes", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.OLOSTEP_API_KEY}`, "Content-Type": "application/json" },
@@ -104,6 +106,7 @@ export async function readUnstopBrief(o: Opportunity): Promise<string | null> {
 
 // A rules page or a submission link, read as text by Olostep (1 credit, saved).
 export async function readLinkText(url: string): Promise<{ ok: true; text: string } | { ok: false; message: string }> {
+  // [Olostep] Reads a hackathon brief from any web page for Brief2Proof.
   const page = await readPage(url);
   if (page.status === "not_read") return { ok: false, message: "Reading links is switched off right now (OLOSTEP_LIVE)." };
   if (page.status === "failed") return { ok: false, message: `That link didn't open (${page.error.slice(0, 80)}).` };

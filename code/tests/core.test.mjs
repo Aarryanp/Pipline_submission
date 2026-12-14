@@ -1,4 +1,4 @@
-// The small tests on the core flow (CLAUDE.md, "Tests").
+// The small tests on the core flow (the three our plan required).
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";

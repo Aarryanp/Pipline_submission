@@ -71,6 +71,8 @@ const later = (job: () => Promise<unknown>) => after(job);
 // offline: only what is already saved, never a new Olostep read (phone alerts).
 const read = async (kind: UnstopKind, search: string, wait = false, offline = false): Promise<UnstopPage | null> => {
   const opts = { apiKey: offline ? null : apiKey(), cache, background: later, waitForNew: wait };
+  // [Olostep] Every Opportunities source is read through Olostep Scrapes:
+  // Unstop, Internshala, Devfolio, Wellfound and NCS, all at the same time.
   const pages = await Promise.all([fetchUnstop(kind, search, 1, opts), ...extraSourcesFor(kind).map((s) => fetchExtra(s, kind, search, opts))]);
   const got = pages.filter((p): p is UnstopPage => !!p);
   if (!got.length) return null;

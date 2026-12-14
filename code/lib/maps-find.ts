@@ -16,6 +16,10 @@ export type { MapsAnswer, MapsPlace };
 
 async function viaOlostep(kind: string, city: string): Promise<{ places: MapsPlace[] } | { error: string }> {
   if (!process.env.OLOSTEP_API_KEY) return { error: "no Olostep key" };
+  // [Olostep] Scrapes API + the @olostep/google-maps parser. Olostep opens a
+  // Google Maps search in a real browser and its parser returns structured
+  // places (name, website, phone, rating, reviews). This is the FIRST and main
+  // way Find businesses gets leads; Google Places is only a fallback.
   const res = await fetch("https://api.olostep.com/v1/scrapes", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OLOSTEP_API_KEY}`, "Content-Type": "application/json" },

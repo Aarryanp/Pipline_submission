@@ -168,6 +168,9 @@ export async function fetchUnstop(kind: UnstopKind, search: string, page: number
   }
   const url = feedUrl(kind, search, page);
   try {
+    // [Olostep] Scrapes API (html, 1 credit a page). Reads Unstop's public
+    // listing feed (internships, jobs, hackathons, competitions) for Opportunities.
+    // Jina Reader is only used if Olostep is busy or out of credits.
     const res = await fetch("https://api.olostep.com/v1/scrapes", {
       method: "POST",
       headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json" },

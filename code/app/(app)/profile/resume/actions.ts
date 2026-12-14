@@ -92,6 +92,7 @@ export async function improveResume(input: Resume, name: string): Promise<Resume
   const pages: string[] = [];
   let note = "";
   for (const link of resume.links.filter((l) => /^https?:\/\//.test(l) && !/linkedin\.com/i.test(l)).slice(0, 2)) {
+    // [Olostep] Reads the student's portfolio/GitHub link from their resume.
     const page = await readPage(link);
     if (page.status === "read") pages.push(`PAGE ${link}:\n${page.markdown.slice(0, 6000)}`);
     else if (page.status === "not_read") note = " Your links weren't read: live Olostep reads are off.";

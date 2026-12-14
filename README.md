@@ -57,6 +57,8 @@ Pip, the assistant, talks, gives tips and gives a tour of every screen. The app 
 
 Olostep does the reading: the job sites, the business websites and the hackathon rules all come through it. Google Maps and Places add where a business is, and PageSpeed adds how fast its site opens.
 
+**In the code:** [`code/OLOSTEP.md`](code/OLOSTEP.md) maps every Olostep feature to the exact file and line that calls it, and every call is marked with an `[Olostep]` comment (search the code for it).
+
 | Olostep feature | Used for |
 | --- | --- |
 | Scrapes | Unstop's public feed, Internshala, Devfolio, Wellfound and NCS listings; Startup India and Y Combinator startup lists; business websites; hackathon briefs for Brief2Proof |
@@ -111,6 +113,7 @@ Everything that runs the live app is in [`code/`](code/). It is the same code th
 | [`code/tests/`](code/tests/) | Small tests, including the three core ones: the quality gate turns down a site with no hard evidence, every email draft passes the banned-phrase and length check, and nothing sends without Approve |
 | [`code/scripts/`](code/scripts/) | Stand-alone scripts used to try each agent step before it got a screen |
 | [`code/mobile/`](code/mobile/) | An early Flutter version of the phone app (the live phone app is the installable web app) |
+| [`code/OLOSTEP.md`](code/OLOSTEP.md) | Every Olostep endpoint we use, what it does in the app, and the file and line that calls it |
 | [`code/HOW-IT-WORKS.md`](code/HOW-IT-WORKS.md) | A plain-words diary of every feature: what it does, which files, how to test it |
 
 ### Run it yourself

@@ -158,6 +158,8 @@ export function cacheKey(step: string, url: string) {
 
 export async function mapSite(opts: OlostepOptions, url: string): Promise<{ urls: string[]; error: string | null }> {
   return (await call(opts, "map", url, COST.map, cacheKey("map", url), async () => {
+    // [Olostep] Maps API (POST /v1/maps, 1 credit). Lists every page address
+    // on a business website, so the right pages (contact, about, services) get read.
     const { status, json } = await post(opts.apiKey!, "/v1/maps", { url, include_subdomain: false });
     // Out of credits or a key problem: skip the map (not saved); key pages are then picked from the home page's links.
     if (accountProblem(status)) throw new OlostepBusy(`Olostep account problem (${status}): ${errorText(json, status)}`);
@@ -185,6 +187,10 @@ export async function scrape(
       const links = [...page.text.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
       return { markdown: page.text, screenshot: null, json: null, links: [...new Set(links)], title: unescapeHtml(page.title), description: null, error: null, errorReason: null };
     };
+    // [Olostep] Scrapes API, the workhorse of the site audit. One call shape
+    // covers: plain page reads (markdown/html + links_on_page), ready-made
+    // parsers (@olostep/extract-emails, @olostep/extract-socials) and
+    // structured reads (llm_extract with a JSON schema).
     const answer = await post(opts.apiKey!, "/v1/scrapes", body).catch((e) => (e instanceof OlostepBusy ? e : Promise.reject(e)));
     if (answer instanceof OlostepBusy) return backup(answer.message);
     const { status, json } = answer;
@@ -360,6 +366,7 @@ export async function auditSite(
 
   // 1 + 2: map the site and read the home page at the same time.
   const [map, home] = await Promise.all([
+    // [Olostep] Steps 1 and 2 run side by side: map the site + read the home page.
     soft(mapSite(opts, url)),
     soft(scrape(opts, url, { step: "home", formats: ["markdown", "html"], links: true })),
   ]);
@@ -430,6 +437,7 @@ export async function auditSite(
   audit.homeLinks = internal.length;
   const keys = pickKeyPages(url, [...(map?.urls ?? []), ...internal]);
   audit.hasContactPage = keys.some((k) => k.kind === "contact");
+  // [Olostep] Step 3: read the key pages (contact, about, services, booking).
   const pages = await Promise.all(keys.map((k) => soft(scrape(opts, k.url, { step: `page`, formats: ["markdown"] }))));
   keys.forEach((k, i) => audit.pagesRead.push({ ...k, ok: !!pages[i]?.markdown }));
   const allMd = [homeMd, ...pages.map((p) => p?.markdown ?? "")].join("\n\n");
@@ -440,6 +448,7 @@ export async function auditSite(
   // plus anything plainly written in the text we already have (free).
   const contactUrl = keys.find((k) => k.kind === "contact")?.url;
   const [emailsP, socialsP] = await Promise.all([
+    // [Olostep] Step 4: parsers pull the business's emails and social links.
     soft(scrape(opts, contactUrl ?? url, { step: "emails", formats: ["json"], parser: "@olostep/extract-emails" })),
     soft(scrape(opts, url, { step: "socials", formats: ["json"], parser: "@olostep/extract-socials" })),
   ]);
@@ -471,6 +480,8 @@ export async function auditSite(
   // 5: their real content, for a preview built from their own material.
   if (opts.withProfile !== false) {
     const about = keys.find((k) => k.kind === "about")?.url;
+    // [Olostep] Step 5: llm_extract returns a structured profile (services,
+    // hours, address, people) that the email draft can mention.
     const prof = await soft(scrape(opts, about ?? url, { step: "profile", formats: ["json"], llmSchema: PROFILE_SCHEMA }));
     audit.profile = (prof?.json as Profile) ?? null;
     const sv = audit.profile?.services?.length ?? 0;
