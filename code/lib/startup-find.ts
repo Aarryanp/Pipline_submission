@@ -32,6 +32,9 @@ const MAX_PROFILES = 8; // new Startup India pages read in one run
 async function renderedHtml(url: string, waitMs: number): Promise<string> {
   const key = process.env.OLOSTEP_API_KEY;
   if (key && olostepLive()) {
+    // [Olostep] Scrapes API with wait_before_scraping. Opens the Startup India
+    // list and profiles and Y Combinator's company list (JavaScript pages) so
+    // Find businesses can reach startups across India.
     const res = await fetch("https://api.olostep.com/v1/scrapes", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

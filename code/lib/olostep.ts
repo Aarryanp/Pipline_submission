@@ -21,6 +21,9 @@ export async function readPage(url: string): Promise<PageRead> {
   if (!olostepLive() || !process.env.OLOSTEP_API_KEY) return { status: "not_read", url };
 
   try {
+    // [Olostep] Scrapes API (POST /v1/scrapes, formats: markdown, 1 credit).
+    // Turns any web page into clean markdown. Used by: resume links (a student's
+    // portfolio or GitHub), Brief2Proof hackathon briefs, and site checks.
     const res = await fetch("https://api.olostep.com/v1/scrapes", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.OLOSTEP_API_KEY}`, "Content-Type": "application/json" },

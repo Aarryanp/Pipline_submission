@@ -327,6 +327,9 @@ export async function fetchExtra(source: Extra, kind: UnstopKind, search: string
   const url = source === "devfolio" ? DEVFOLIO_URL : source === "wellfound" ? wellfoundUrl(search) : source === "ncs" ? ncsUrl(search) : internshalaUrl(kind as "internships" | "jobs", search);
   const waitMs = source === "devfolio" ? 3000 : source === "ncs" ? 4000 : 0;
   try {
+    // [Olostep] Scrapes API with wait_before_scraping. Opens Internshala,
+    // Devfolio, Wellfound and NCS (ncs.gov.in) in a real browser, so pages drawn
+    // by JavaScript are fully loaded before they are read for Opportunities.
     const res = await fetch("https://api.olostep.com/v1/scrapes", {
       method: "POST",
       headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json" },

@@ -85,6 +85,7 @@ export async function checkCompanyAction(org: string, role: string): Promise<{ c
   const apiKey = (olostepLive() && process.env.OLOSTEP_API_KEY) || null;
   if (!apiKey) return example ? { check: example } : { check: null, message: "Company checks are switched off right now (OLOSTEP_LIVE)." };
   try {
+    // [Olostep] "Check this company" button -> Olostep Answers (lib/company-check.ts).
     return { check: await checkCompany(org, role, { apiKey, cache }) };
   } catch (e) {
     return { check: null, message: e instanceof Error ? `Olostep couldn't check it: ${e.message}` : "Olostep couldn't check it." };

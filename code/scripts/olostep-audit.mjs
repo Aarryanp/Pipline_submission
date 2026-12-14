@@ -1,5 +1,5 @@
 // Audit one or more business websites with Olostep, from the command line.
-// Script first, screen second (CLAUDE.md): this is the engine the app will use.
+// Script first, screen second: every step worked as a script before it got a screen. This is the engine the app uses.
 //
 //   node --experimental-strip-types --no-warnings scripts/olostep-audit.mjs kunalhospital.com
 //   npm run audit -- kunalhospital.com zedgecounselling.com

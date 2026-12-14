@@ -1,5 +1,5 @@
 // Read live opportunities from Unstop through Olostep, and rank them for a
-// student. Script first, screen second (CLAUDE.md).
+// student. Script first, screen second.
 //
 //   npm run unstop -- internships "web development"
 //   npm run unstop -- hackathons --skills web,design --interests fintech --city Nagpur

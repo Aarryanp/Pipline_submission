@@ -30,6 +30,9 @@ const queryFor = (kind: string, city: string) => `${kind} in ${city} official we
 const keyFor = (kind: string, city: string) => `olostep_search:${queryFor(kind, city).toLowerCase()}`;
 
 async function webSearch(kind: string, city: string): Promise<{ links: Link[] } | { error: string }> {
+  // [Olostep] Searches API (POST /v1/searches). Live web search for local
+  // businesses that have their own website ("cafes in Nagpur official website").
+  // This is the second way Find businesses gets leads, after the Maps parser.
   const res = await fetch("https://api.olostep.com/v1/searches", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OLOSTEP_API_KEY}`, "Content-Type": "application/json" },

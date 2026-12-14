@@ -102,12 +102,14 @@ export async function findForSearch(opts: { studentId: string; sector: string; c
     // 7 Dec: startups to ask for work, from Startup India and YC's directory.
     // crustdata_id keeps which list it came from ("startupindia:<id>", "yc:<slug>").
     if (pool.length < count) {
+      // [Olostep] Startups: Olostep opens the Startup India and Y Combinator lists.
       const { startups: found, note } = await findStartups({ known: await knownSites(), want: count - pool.length, onStep: step });
       await addNew(found.map((s) => ({ name: s.name, website: s.website, kind: "Startups", size: s.size, crustdataId: s.sourceId, city: s.city })));
       crustNote = note;
     }
   } else if (pool.length < count && olostepLive()) {
     // One new web search a run, two for a big run: credits are scarce.
+    // [Olostep] Find businesses: Google Maps parser first, then Olostep Search.
     const { businesses, note } = await findWithOlostep(sector, city, { known: await knownSites(), want: count - pool.length, maxNew: count > 10 ? 2 : 1, onStep: step });
     await addNew(businesses);
     crustNote = note;

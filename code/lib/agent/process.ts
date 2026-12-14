@@ -96,6 +96,8 @@ export async function processCompany(opts: { studentId: string; searchId: string
   // Olostep maps and reads the site while Google measures its speed on a phone.
   const website = company.website;
   const [audit, speed] = await Promise.all([
+    // [Olostep] The full Olostep site audit (lib/site-audit.ts) runs here, next
+    // to Google's speed test. Its findings decide if a business gets an email.
     auditWebsite(website, opts.onEvent),
     measure(website).then((sp) => {
       const r = sp.status === "measured" ? sp.report : null;
@@ -200,6 +202,7 @@ export async function processCompany(opts: { studentId: string; searchId: string
     const fromList = co.crustdata_id?.startsWith("yc:") ? "Y Combinator's directory" : "Startup India";
     const info: Finding = { problem: "About this startup", evidence: (facts ?? "").split("\n")[0] || `Listed on ${fromList}`, source: fromList, hard: false };
     if (!co.website) return result("skipped", "No website listed, so no email to write to.");
+    // [Olostep] Site audit for each found business (map, scrape, parsers, llm_extract).
     const audit = await auditWebsite(co.website, opts.onEvent);
     if (audit.openError === "Not read") return result("audited", "Not checked yet: new reads are switched off and this site hasn't been read before.");
     if (audit.parked || !audit.opens) {

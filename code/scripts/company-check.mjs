@@ -1,5 +1,5 @@
 // "Check this company" with Olostep Answers, from the command line.
-// Script first, screen second (CLAUDE.md).
+// Script first, screen second.
 //
 //   npm run check-company -- "Webora" "Frontend Web Developer Internship"
 //
