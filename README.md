@@ -12,6 +12,7 @@ Built for **Homingo Hack Days, Edition 01** · Track: LLM apps · Team: Applied 
 | **On a phone** | Install it as an app (steps below). It's laid out for phones and opens full screen, like a native app |
 | **Demo video** | **https://drive.google.com/file/d/14S8YXVtavgI3JOcu_NCcjb9U484e1CIG/view** (about 10 minutes) |
 | **Pitch deck (live)** | **https://pitch-proof.vercel.app/deck/index.html** (open it and scroll, it plays like a short website). |
+| **Source code** | The full app is in the [`code/`](code/) folder of this repo (see [The code](#the-code) below) |
 
 ### On a phone
 
@@ -96,9 +97,43 @@ In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged some
 | Vercel | Hosting (Mumbai) |
 | Claude Code (Anthropic) | AI pair programmer used to write and explain the code |
 
+## The code
+
+Everything that runs the live app is in [`code/`](code/). It is the same code that is deployed at pitch-proof.vercel.app.
+
+| Where | What's inside |
+| --- | --- |
+| [`code/app/`](code/app/) | Next.js screens and server routes (`api/`). The private page each business gets is `p/[slug]` |
+| [`code/lib/`](code/lib/) | The agent steps and the clients for outside services: Olostep, Gemini (with Groq and OpenRouter backups), PageSpeed, Gmail, Supabase, Brief2Proof, the pitch rules |
+| [`code/components/`](code/components/) | Screen parts (Opportunities, Clients, Pip, the tour) |
+| [`code/public/deck/`](code/public/deck/) | The live pitch deck |
+| [`code/supabase/schema.sql`](code/supabase/schema.sql) | The whole database, with row-level security on every table |
+| [`code/tests/`](code/tests/) | Small tests, including the three core ones: the quality gate turns down a site with no hard evidence, every email draft passes the banned-phrase and length check, and nothing sends without Approve |
+| [`code/scripts/`](code/scripts/) | Stand-alone scripts used to try each agent step before it got a screen |
+| [`code/mobile/`](code/mobile/) | An early Flutter version of the phone app (the live phone app is the installable web app) |
+| [`code/HOW-IT-WORKS.md`](code/HOW-IT-WORKS.md) | A plain-words diary of every feature: what it does, which files, how to test it |
+
+### Run it yourself
+
+You need Node.js 22 or newer and a free Supabase project.
+
+```bash
+cd code
+npm install
+cp .env.example .env.local   # then fill in the keys you have
+npm test                     # runs the tests, no keys needed
+npm run dev                  # open http://localhost:3000
+```
+
+Run `supabase/schema.sql` in your Supabase project's SQL editor first. `.env.example` lists every key with a note on what it's for; only the Supabase and Gemini keys are needed to sign in and try the screens, the rest switch on the matching feature. No real keys are in this repo.
+
 ## What we'd add next
 
 - Skill packs beyond web work: design, video, data, writing
 - Olostep monitors to catch new listings the hour they open
 - Google app verification so every student can connect Gmail
 - Read business replies inside the app, with no pasting
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>You're offline · Pipline</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#fff;color:#101418;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;box-sizing:border-box}
+  .pip{width:84px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  h1{font-size:24px;margin:8px 0 0;letter-spacing:-.02em}
+  p{margin:0;color:#5f6368;font-size:15px;line-height:1.5;max-width:300px}
+  button{margin-top:10px;border:0;border-radius:999px;background:#101418;color:#fff;font:600 15px/1 inherit;padding:14px 26px}
+  button:active{transform:scale(.96)}
+  @media (prefers-reduced-motion:reduce){.pip{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="pip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 84 92"><style>.b{fill:#101418}.s{stroke:#101418}.f{fill:#fff}.fs{stroke:#fff}</style><path class="s" d="M50 22 C50 15 53 10 58 8" fill="none" stroke-width="4.5" stroke-linecap="round"/><circle cx="59" cy="7.5" r="7" fill="#ffd84a"/><ellipse class="b" cx="17" cy="71" rx="5.5" ry="9" transform="rotate(24 17 64)"/><ellipse class="b" cx="83" cy="71" rx="5.5" ry="9" transform="rotate(-24 83 64)"/><path class="b" d="M50 20 C73 20 85 37 85 58 C85 79 70 89 50 89 C30 89 15 79 15 58 C15 37 27 20 50 20 Z"/><rect class="f" x="34" y="44" width="11" height="15" rx="5.5"/><rect class="f" x="55" y="44" width="11" height="15" rx="5.5"/><path class="fs" d="M44 66.5 Q50 71.5 56 66.5" fill="none" stroke-width="3.6" stroke-linecap="round"/></svg></div>
+  <h1>You're offline</h1>
+  <p>Pip needs the internet to find work and check websites. Connect, then try again.</p>
+  <button onclick="location.reload()">Try again</button>
+</main>
+</body>
+</html>

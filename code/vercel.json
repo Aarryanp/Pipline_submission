@@ -1,0 +1,4 @@
+{
+  "regions": ["bom1"],
+  "crons": [{ "path": "/api/push/daily", "schedule": "30 3 * * *" }]
+}
