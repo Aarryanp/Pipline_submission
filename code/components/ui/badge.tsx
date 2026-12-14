@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-// Small coloured label. Status colours follow docs/09-design-guide.md:
+// Small coloured label. Status colours follow our design guide:
 // green = replied, amber = waiting, grey = skipped, red only for errors.
 const badgeVariants = cva(
   "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",

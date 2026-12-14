@@ -1,4 +1,4 @@
-// The quality gate (docs/06-blueprint.md section 5): a company gets a pitch
+// The quality gate (see ARCHITECTURE.md, step 5 of Clients): a company gets a pitch
 // only if at least one problem has hard evidence, meaning a number or a clear
 // yes/no fact from a tool. Opinions alone never pass.
 // No imports, so the tests can run this file directly.

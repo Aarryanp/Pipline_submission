@@ -6,7 +6,7 @@ import { leadFinding, mentionsLead } from "@/lib/lead-problem";
 
 // Step 8: write the first email, in the tone the student picks (friendly by
 // default; they can ask for another tone or write their own), following the
-// pitch rules (docs/06-blueprint.md section 6). The code checks every draft
+// pitch rules (lib/pitch-rules.ts). The code checks every draft
 // with the same rules as the Pitch review screen and asks Gemini to rewrite
 // it (up to 3 tries) if any rule fails.
 

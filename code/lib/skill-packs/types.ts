@@ -1,7 +1,7 @@
 import type { Finding } from "@/lib/types";
 import type { SiteFacts } from "./facts";
 
-// A skill pack (docs/06-blueprint.md section 5): which problems matter for
+// A skill pack (see ARCHITECTURE.md, step 4 of Clients): which problems matter for
 // one skill, and how the email talks about them. Adding a skill = adding a pack.
 export type SkillPack = {
   key: string; // matches the skill keys in the app: web, design, seo, chatbot

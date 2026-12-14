@@ -51,7 +51,7 @@ Pip, the assistant, talks, gives tips and gives a tour of every screen. The app 
 - **Pip can do things.** Pip knows your best matches, the listing on screen and the emails waiting, and offers one action on a card. New tips wait on Pip's button until you tap it.
 - **Feels like a phone app.** Phone alerts (at most 2 a day, about drafts waiting, deadlines and strong matches), the back gesture closes what's open, a light buzz on real buttons only, and a sharp Pip that floats on the launch screen.
 - **A backup for every outside call.** AI goes Gemini, then Groq, then OpenRouter. If Olostep can't read a page, Jina Reader tries. If both fail, you see the last saved result.
-- **Fair limits and sign-in.** Each student gets 60 chats with Pip and 1 Find businesses run a day. Only the welcome page is public; app screens ask you to sign in first.
+- **Fair limits and sign-in.** Each student gets 60 chats with Pip and 5 Find businesses runs a day. Only the welcome page is public; app screens ask you to sign in first.
 
 ## Olostep at the core
 
@@ -102,6 +102,8 @@ In plain words: Brief2Proof caught all 13 hidden mistakes and never flagged some
 ## The code
 
 Everything that runs the live app is in [`code/`](code/). It is the same code that is deployed at pitch-proof.vercel.app.
+
+**Start here:** [`code/ARCHITECTURE.md`](code/ARCHITECTURE.md) is a short code tour (the three flows, each agent step with its file, and where every safety rule is enforced). [`code/OLOSTEP.md`](code/OLOSTEP.md) maps every Olostep call. Each file explains itself in a plain-words comment.
 
 | Where | What's inside |
 | --- | --- |

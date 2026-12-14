@@ -61,7 +61,7 @@ export type PitchStatus =
   | "declined"
   | "skipped";
 
-// The seven columns of the pipeline board (docs/06-blueprint.md, screen 4).
+// The seven columns of the pipeline board (the Clients screen).
 export type Stage =
   | "found"
   | "audited"
