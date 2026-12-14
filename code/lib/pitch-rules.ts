@@ -1,4 +1,4 @@
-// Email rules from docs/06-blueprint.md section 6.
+// Email rules (the "Pitch rules" row in ARCHITECTURE.md).
 // The Pitch review screen runs these on every edit, and the email step will
 // run them before saving a draft.
 

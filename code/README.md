@@ -6,7 +6,7 @@ Built for Homingo Hack Days, Edition 01 (LLM apps track) by Team Applied Intelli
 
 - **Live app:** https://pitch-proof.vercel.app
 - **Live deck:** https://pitch-proof.vercel.app/deck/index.html
-- **Public submission page:** https://github.com/Aarryanp/Pipline_submission
+- **Submission page:** [the README one folder up](../README.md)
 
 ## What it does
 
@@ -24,7 +24,7 @@ Built for Homingo Hack Days, Edition 01 (LLM apps track) by Team Applied Intelli
 - **Supabase** (Postgres, sign-in, storage, row-level security on), also in Mumbai. Schema: `supabase/schema.sql`.
 - **Outside services, called only from the server:** Olostep (page reads, Maps parser, search, answers), Gemini (all AI), PageSpeed Insights, Google Maps and Places, Gmail API.
 - **Backups:** AI goes Gemini, then Groq, then Cerebras (skipped without a key), then OpenRouter. If Olostep can't read a page, Jina Reader does. If everything fails, the last saved result shows.
-- **Fair use:** 60 Pip chats and 1 Find businesses run per student per day (`PIP_DAILY_LIMIT`, `FIND_DAILY_LIMIT`). Every page read is cached, so it costs credits once.
+- **Fair use:** 60 Pip chats and 5 Find businesses runs per student per day (`PIP_DAILY_LIMIT`, `FIND_DAILY_LIMIT`). Every page read is cached, so it costs credits once.
 - **Sign-in wall:** only the welcome page, business pages (`/p/...`), team links, the deck and privacy are public. Every app screen asks you to sign in and brings you back.
 
 ## Run it locally
@@ -40,6 +40,8 @@ Built for Homingo Hack Days, Edition 01 (LLM apps track) by Team Applied Intelli
 
 ## Where to read more
 
+- `ARCHITECTURE.md`: a code tour for reviewers: the three flows, the agent steps file by file, and where each rule is enforced.
+- `OLOSTEP.md`: every Olostep feature we use and the exact file and line that calls it.
 - `HOW-IT-WORKS.md`: every part in plain words, with its files and how to test it.
 - `scripts/`: small scripts that run single steps on their own.
 

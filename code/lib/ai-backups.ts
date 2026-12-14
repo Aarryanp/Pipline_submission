@@ -2,7 +2,6 @@
 // (lib/gemini.ts); when it's busy, over its small free limit (~20 calls per
 // model a day) or down, the same job goes to these free services in turn.
 // All three speak OpenAI's chat format, so plain fetch is enough (no library).
-// Same approach as Handoff's lib/ai.ts, which has used Groq since 3 Dec.
 //
 // - Groq        GROQ_API_KEY        console.groq.com        GPT-OSS 120B, Llama 3.3 70B; Whisper for voice clips
 // - Cerebras    CEREBRAS_API_KEY    cloud.cerebras.ai       GPT-OSS 120B
